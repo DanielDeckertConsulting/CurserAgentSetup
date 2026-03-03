@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 import { spawnSync } from "child_process";
 
-// Globals when run under Bun (no @types/node / @types/bun in scope for .cursor/hooks)
+// Globals when run under Bun (no @types/bun in scope for .cursor/hooks)
 declare const process: { cwd(): string; exit(code: number): never };
 declare const Bun: { stdin: { json(): Promise<StopHookInput> } };
 
@@ -179,9 +179,6 @@ function advance(plan: string[]) {
 // ---------------- planning ----------------
 
 function buildPlan(touched: string[]): string[] {
-  // always start with GRIND
-  const plan: string[] = ["GRIND"];
-
   const touchesEvents =
     touched.some(filePath => filePath.startsWith("shared/events")) ||
     touched.some(filePath => filePath.includes("/domain/events/")) ||
@@ -200,6 +197,16 @@ function buildPlan(touched: string[]): string[] {
     touched.some(filePath => filePath.startsWith("frontend/"));
 
   const { enabled: healthcareMode } = detectHealthcareMode(touched);
+
+  const flow = isFlowRelevantForE2E(touched);
+  const needsUiUx = flow.run || touched.some(p => p.startsWith("frontend/"));
+
+  // always start with GRIND
+  const plan: string[] = ["GRIND", "COMPLEXITY_RADAR"];
+  if (needsUiUx) plan.push("UI_UX_REVIEW");
+  plan.push("REVIEW");
+
+
 
   // Structural phases
   if (touchesEvents) plan.push("EVENT_SCHEMA");

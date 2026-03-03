@@ -77,6 +77,22 @@ Use AC_GENERATOR skill.
 Output marker: PM_ACCEPTANCE_READY
 - Write to .cursor/scratchpad.md: GOLDEN_PATH_IMPACT=<LOW|MEDIUM|HIGH>
 
+**STAGE 2.4 — UI/UX Agent (Mobile-first Design Spec)**  
+Invoke uiux-agent.
+
+Goals:
+- Produce a mobile-first UI plan for 390px / 768px / desktop
+- Define component strategy (cards for mobile lists, sticky action bar, responsive nav)
+- Define loading/empty/error states
+- Ensure no horizontal scroll and touch targets >= 44x44
+
+Outputs:
+- UI plan + component plan in Markdown
+- Write markers:
+  - UIUX_PLAN_DONE=YES
+  - UIUX_MOBILE_READY=YES|NO
+  - If not ready: UIUX_BLOCKERS=<exact issues>
+
 **STAGE 2.5 — Manual Test Case Agent**  
 Use manual-test-agent subagent. Manual test plan (TC IDs, steps, expected results). Optional: UI/UX Consult (early).  
 Output marker: MANUAL_TEST_CASES_READY
@@ -182,6 +198,14 @@ Date: <YYYY-MM-DD HH:mm>
 - File exists at `docs/release_readiness/latest.md`
 - TL;DR appended to scratchpad
 
+**STAGE Y — Playwright E2E (playwright-test-writer)**  
+Invoke playwright-test-writer subagent.
+- Analysiere den umgesetzten Feature-Code und die betroffenen UI-Flows.
+- Erstelle oder ergänze Playwright E2E-Tests für den Golden Path und die geänderten Features inkl. Edge Cases.
+- Tagging: @smoke für CI, @nightly für den nächtlichen Lauf.
+- Kurz dokumentieren: welche Szenarien abgedeckt sind, Kommando(s) für lokalen Lauf und Nightly.
+Output marker: PLAYWRIGHT_E2E_READY
+
 End with: FEATURE_SHIPPED
 
 ========================================================
@@ -199,6 +223,22 @@ Use AC_GENERATOR skill.
 - Compliance checkpoints (where to validate privacy/security)  
 Output marker: PM_ACCEPTANCE_READY
 - Write to .cursor/scratchpad.md: GOLDEN_PATH_IMPACT=<LOW|MEDIUM|HIGH>
+
+**STAGE 2.5 — UI/UX Agent (Mobile-first Design Spec)**  
+Invoke uiux-agent.
+
+Goals:
+- Produce a mobile-first UI plan for 390px / 768px / desktop
+- Define component strategy (cards for mobile lists, sticky action bar, responsive nav)
+- Define loading/empty/error states
+- Ensure no horizontal scroll and touch targets >= 44x44
+
+Outputs:
+- UI plan + component plan in Markdown
+- Write markers:
+  - UIUX_PLAN_DONE=YES
+  - UIUX_MOBILE_READY=YES|NO
+  - If not ready: UIUX_BLOCKERS=<exact issues>
 
 **STAGE 3 — SYSTEM_ARCHITECT_AGENT (pre-coding guardrail)**  
 Use system-architect-agent. Domain boundaries; event schema sanity; projection strategy; scaling risks.  
@@ -374,6 +414,14 @@ Date: <YYYY-MM-DD HH:mm>
 - File exists at `docs/release_readiness/latest.md`
 - TL;DR appended to scratchpad
 
+**STAGE Y — Playwright E2E (playwright-test-writer)**  
+Invoke playwright-test-writer subagent.
+- Analysiere den umgesetzten Feature-Code und die betroffenen UI-Flows.
+- Erstelle oder ergänze Playwright E2E-Tests für den Golden Path und die geänderten Features inkl. Edge Cases.
+- Tagging: @smoke für CI, @nightly für den nächtlichen Lauf.
+- Kurz dokumentieren: welche Szenarien abgedeckt sind, Kommando(s) für lokalen Lauf und Nightly.
+Output marker: PLAYWRIGHT_E2E_READY
+
 End with: HEALTHCARE_FEATURE_SHIPPED
 
 ========================================================
@@ -384,3 +432,82 @@ GLOBAL OUTPUT REQUIREMENTS
 - Always map actions to domain events.
 - Always state how to test locally.
 - Use the same output markers and agent/skill names as #ship_feature and #ship_feature_healthcare for consistency.
+
+## POST-RUN AUTOMATION (MANDATORY)
+At the end of implementation (after tests are green and docs updated), do the following in order:
+
+1) Run:
+#update-diagrams-after-feature
+
+2) Persist the EXACT FULL #ship-feature-auto prompt used for this run into:
+docs/DEVELOPMENT_PROMPTS.md
+
+Rules for docs/DEVELOPMENT_PROMPTS.md:
+- If the file does not exist, create it with a title header and table of contents.
+- Append new entries at the bottom (chronological).
+- Each entry must include:
+  - Date/time (ISO)
+  - Feature/Phase name
+  - The full prompt (verbatim) in a fenced code block
+  - A short result summary (what changed)
+  - Links to key PR/files (if applicable)
+
+Format for each entry:
+
+## <ISO_DATETIME> — <Feature/Phase Name>
+**Context:** <1–2 lines>
+**Prompt:**
+```md
+<PASTE THE EXACT PROMPT VERBATIM HERE>
+```
+**Result summary:** <what changed>
+**Links:** <key PR/files>
+
+3) Also persist the SAME prompt as a dedicated feature prompt document in:
+docs/feature-prompts/
+
+Rules for docs/feature-prompts:
+- Ensure folder exists: `docs/feature-prompts/`
+- Create one new markdown file per run (do not overwrite previous runs)
+- Filename convention:
+  - `<ISO_DATE>-<feature-slug>.md`
+  - example: `2026-02-25-lead-discovery-ui-slice.md`
+- Include in each file:
+  - Metadata block (date/time ISO, command, feature name)
+  - Short intent summary
+  - The full prompt verbatim in a fenced `md` block
+  - Short outcome summary
+
+Required file template:
+
+# Prompt Documentation — <Feature/Phase Name>
+
+## Metadata
+- **Date:** `<ISO_DATETIME>`
+- **Command:** `#ship-feature-auto`
+- **Feature:** `<Feature/Phase Name>`
+
+## Intent
+- <2–6 bullets>
+
+## Prompt (Verbatim)
+```md
+<PASTE THE EXACT PROMPT VERBATIM HERE>
+```
+
+## Outcome Summary
+- <2–6 bullets>
+
+4) Update docs/feature-prompts/README.md index:
+- Add a link to the newly created prompt file.
+- Keep entries chronological.
+
+5) If the original prompt is not fully available verbatim:
+- Create the file anyway and mark it clearly as `Reconstructed Prompt (Pseudo-Verbatim)`.
+- Add `Reconstruction confidence: LOW|MEDIUM|HIGH`.
+- Explain source used (scratchpad, transcript notes, etc.).
+
+6) **Slack notification (wenn Slack MCP verfügbar):** Sende eine kurze Nachricht in den Slack-Kanal **#easeheadhunting**, dass ein ship-feature-auto-Lauf abgeschlossen wurde.
+   - Kanal-ID ermitteln: `slack_search_channels` mit `query: "easeheadhunting"` aufrufen, dann die channel_id aus dem Treffer für #easeheadhunting verwenden.
+   - Nachricht senden: `slack_send_message` mit dieser channel_id; Inhalt z. B.: „ship-feature-auto run abgeschlossen. Feature: [Kurz aus Scratchpad]. Modus: [STANDARD/HEALTHCARE].“ Keine sensiblen Daten, keine PII.
+   - Wenn Slack MCP nicht verfügbar ist: diesen Schritt überspringen, keinen Fehler werfen.
