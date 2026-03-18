@@ -35,6 +35,12 @@ const RECHECK_CASCADE: Record<string, string[]> = {
   E2E: [],
   ACCESSIBILITY: ["UI_UX", "E2E"],
   DE_COMPLIANCE: ["DEV", "PRIVACY", "REVIEW"],
+  // OBSERVABILITY is opt-in only — never triggered by orchestrator, manual cascade only
+  OBSERVABILITY: ["REVIEW"],
+  REVIEW: [],           // Review-Fix braucht keinen weiteren Cascade
+  DEVOPS: ["REVIEW"],   // DevOps-Fix → REVIEW erneut
+  SPEC: ["PM"],         // Spec-Fix → PM muss neu prüfen
+  PM: [],               // PM ist letztes Gate
 };
 
 if (input.status !== "completed") {
@@ -351,6 +357,7 @@ function phaseInstructions(phase: string) {
         `- Architecture guard: event-log-first, layer boundaries, no scope creep`,
         `- Projection idempotency check`,
         `- Code quality: naming, duplication, side effects`,
+        `- ADR conformance: neue ADR-Trigger dokumentiert? Keine ADR-Verletzungen?`,
         `When complete, append to scratchpad: ORCH:PHASE_DONE=REVIEW`
       ].join("\n");
 
@@ -401,7 +408,7 @@ function phaseInstructions(phase: string) {
         `- Semantic HTML, lang="de", heading hierarchy`,
         `- Alt texts, focus rings (no outline:none), keyboard navigation`,
         `- Form error associations (aria-describedby)`,
-        `- Electric Blue (#6366f1) contrast validation`,
+        `- \`--color-accent\` CSS-Token contrast validation`,
         `- ARIA roles and live regions`,
         `Output: ACCESSIBILITY_OK or ACCESSIBILITY_BLOCKERS`,
         `Write marker: AGENT_SATISFACTION:ACCESSIBILITY=SATISFIED or UNSATISFIED:<reason>`,

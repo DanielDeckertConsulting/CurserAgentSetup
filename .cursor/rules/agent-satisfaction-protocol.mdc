@@ -39,9 +39,17 @@ When the RECHECK stage finds UNSATISFIED agents, only affected agents re-run:
 - E2E fix -> re-run: E2E only
 - ACCESSIBILITY fix -> re-run: ACCESSIBILITY, UI_UX, E2E (if applicable)
 - DE_COMPLIANCE fix -> re-run: DE_COMPLIANCE, DEV, PRIVACY, REVIEW
-- SPEC fix -> re-run: SPEC only
+- OBSERVABILITY fix -> re-run: REVIEW
+- REVIEW fix -> re-run: (none — Review-Fix braucht keinen weiteren Cascade)
+- DEVOPS fix -> re-run: REVIEW
+- SPEC fix -> re-run: PM
+- PM fix -> re-run: (none — PM ist letztes Gate)
 
 ## Safety Limits
 
 - Max 3 RECHECK cycles per feature
 - After 3 cycles with remaining UNSATISFIED agents: FEATURE_BLOCKED with escalation report
+
+## Agenten außerhalb des Protocols
+
+`sprint-ceremony-agent` — kein Quality Gate, schreibt Sprint-Dokumente (SPRINT_PLAN_READY, RETRO_DONE). Schreibt keine AGENT_SATISFACTION-Marker und nimmt nicht am RECHECK-Zyklus teil.
