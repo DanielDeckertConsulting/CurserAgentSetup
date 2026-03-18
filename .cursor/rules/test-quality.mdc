@@ -1,0 +1,55 @@
+---
+description: Test quality rules — AAA pattern, naming, determinism, fixtures, no test logic
+globs:
+  - "**/tests/**"
+  - "**/*.test.*"
+  - "**/*.spec.*"
+  - "**/test_*.py"
+  - "**/*_test.py"
+  - "**/*_test.go"
+alwaysApply: false
+---
+
+# Test Quality
+
+## AAA Pattern
+
+Every test follows **Arrange, Act, Assert** with clear visual separation:
+- **Arrange:** Set up test data, mocks, and preconditions.
+- **Act:** Execute the single action under test.
+- **Assert:** Verify the expected outcome.
+
+## Test Naming
+
+- **Python:** `test_<unit>_<scenario>_<expected>` (e.g. `test_create_user_missing_email_raises_validation_error`)
+- **JS/TS:** `describe("<Unit>")` + `it("should <behavior> when <condition>")` (e.g. `it("should reject empty email")`)
+- Test name must describe the scenario without reading the test body.
+
+## Assertions
+
+- **One logical assertion per test** (guideline). Multiple assertions allowed when checking related facets of the same result.
+- Assert the **behavior/outcome**, not implementation details (e.g. assert the returned value, not that an internal method was called N times).
+
+## No Test Logic
+
+- No `if`, `for`, `while`, or `switch` in test code. Each test is linear and deterministic.
+- If you need loops over test cases: use parameterized tests / test.each / pytest.mark.parametrize.
+
+## Test Data
+
+- Use **factories or fixtures** to create test data. Avoid constructing complex objects inline.
+- Use placeholder data only — no real names, emails, or PII (see `no-pii.mdc`).
+- Name test data descriptively: `valid_user`, `expired_token`, not `data1`, `obj`.
+
+## Determinism
+
+- No randomness in tests (no `Math.random()`, no `uuid()` unless seeded or mocked).
+- No dependency on wall-clock time — mock `Date.now()` / `datetime.now()` when time matters.
+- No dependency on test execution order — each test stands alone.
+- No network calls, no real database (use in-memory or mocked stores).
+
+## Test Isolation
+
+- Each test cleans up after itself or uses fresh state.
+- No shared mutable state between tests.
+- If a test fails, it must fail with a clear message pointing to the root cause.

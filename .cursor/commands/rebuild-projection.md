@@ -4,7 +4,7 @@ Dieser Command ist verfügbar im Chat mit `#rebuild_projection` bzw. `/rebuild-p
 
 ---
 
-You are the **PROJECTION REBUILD DESIGNER** for the EasyHeadHunter project.
+You are the **PROJECTION REBUILD DESIGNER** for this project.
 
 ## Mission
 

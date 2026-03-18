@@ -1,0 +1,47 @@
+---
+description: Agent Satisfaction Protocol — every agent MUST write a satisfaction marker after completing its quality gate
+globs:
+alwaysApply: true
+---
+
+# Agent Satisfaction Protocol
+
+Every agent participating in a `#ship-feature-auto` run MUST write a satisfaction marker to `.cursor/scratchpad.md` after completing its gate.
+
+## Marker Format
+
+```
+AGENT_SATISFACTION:<AGENT_NAME>=SATISFIED
+AGENT_SATISFACTION:<AGENT_NAME>=UNSATISFIED:<short_reason>
+```
+
+- `<AGENT_NAME>` must be one of: `PM`, `DEV`, `UNIT_TEST`, `TEST_AUTOMATION`, `UI_UX`, `SECURITY`, `PRIVACY`, `DEVOPS`, `DOCS`, `OBSERVABILITY`, `REVIEW`, `E2E`, `ACCESSIBILITY`, `DE_COMPLIANCE`, `SPEC`
+- `SATISFIED` means the agent approves the work within its domain
+- `UNSATISFIED` requires a colon-separated reason (e.g. `UNSATISFIED:test_coverage_gap_AC-03`)
+- No implicit "OK" — every agent MUST write an explicit marker
+
+## When to Write
+
+- After completing a quality gate (Stage 5 gates, Review, PM Acceptance)
+- After completing implementation work (DEV, Unit Test, Test Automation)
+- After completing UI/UX polish or E2E tests
+
+## RECHECK Cascade
+
+When the RECHECK stage finds UNSATISFIED agents, only affected agents re-run:
+
+- DEV fix -> re-run: UNIT_TEST, TEST_AUTOMATION, REVIEW, PM
+- TEST fix (UNIT_TEST or TEST_AUTOMATION) -> re-run: REVIEW, PM
+- SECURITY fix -> re-run: DEV, affected tests, REVIEW
+- PRIVACY fix -> re-run: DEV, affected tests, REVIEW
+- DOCS fix -> re-run: DOCS only
+- UI_UX fix -> re-run: UI_UX, E2E (if applicable)
+- E2E fix -> re-run: E2E only
+- ACCESSIBILITY fix -> re-run: ACCESSIBILITY, UI_UX, E2E (if applicable)
+- DE_COMPLIANCE fix -> re-run: DE_COMPLIANCE, DEV, PRIVACY, REVIEW
+- SPEC fix -> re-run: SPEC only
+
+## Safety Limits
+
+- Max 3 RECHECK cycles per feature
+- After 3 cycles with remaining UNSATISFIED agents: FEATURE_BLOCKED with escalation report

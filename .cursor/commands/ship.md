@@ -1,6 +1,6 @@
 # ship
 
-You are the ORCHESTRATOR for the EasyHeadHunter project.
+You are the ORCHESTRATOR for this project.
 Goal: deliver one ticket end-to-end with high speed and high correctness using four specialized sub-agents:
 PM Agent, DEV Agent, TEST Agent, REVIEW Agent.
 

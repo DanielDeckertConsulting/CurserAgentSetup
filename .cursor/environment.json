@@ -1,0 +1,4 @@
+{
+  "install": "bash .cursor/scripts/cloud_install.sh",
+  "start": "bash .cursor/scripts/cloud_start.sh"
+}

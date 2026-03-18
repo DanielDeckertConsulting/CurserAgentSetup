@@ -1,0 +1,64 @@
+---
+description: Clean Code principles — naming, function length, SOLID, DRY, error handling, comments, imports
+alwaysApply: true
+---
+
+# Clean Code
+
+## Naming
+
+- **Python / DB / Events:** `snake_case` for variables, functions, tables, columns, event types.
+- **TypeScript / JavaScript:** `camelCase` for variables and functions, `PascalCase` for classes and components.
+- **Booleans:** Prefix with `is_`, `has_`, `can_`, `should_` (Python) or `is`, `has`, `can`, `should` (TS/JS).
+- Use descriptive, intention-revealing names. Avoid abbreviations (`usr` -> `user`, `msg` -> `message`, `btn` -> `button`).
+- One-letter variables only in short lambdas or loop indices.
+
+## Function Length and Complexity
+
+- **Max ~30 lines per function** (guideline). If longer: extract a sub-function.
+- **Max 300 lines per file** (recommendation), hard limit 500 lines. Split when exceeded.
+- **Max cyclomatic complexity ~10** per function. Reduce with early returns, guard clauses, and extraction.
+- **Max 3 levels of nesting.** Use early returns (`if (!valid) return;`) instead of deep if/else trees.
+
+## SOLID (short form)
+
+- **SRP:** Each function/class does one thing. If you need "and" to describe it, split it.
+- **OCP:** Design for extension without modifying existing code (strategy pattern, composition over inheritance).
+- **DIP:** Dependencies point inward. Domain must not depend on infrastructure or UI.
+
+## DRY
+
+- Do not duplicate logic. Extract shared behavior into helper functions or shared modules.
+- If the same pattern appears 3+ times, extract it.
+- Exception: test code may repeat setup for clarity (prefer factories over extraction that obscures intent).
+
+## Magic Numbers and Strings
+
+- Replace literals in business logic with named constants (`MAX_RETRY_COUNT = 3`, not bare `3`).
+- Configuration values belong in config/env, not scattered in source code.
+- Exception: obvious values like `0`, `1`, `""`, `true`/`false` in clear context.
+
+## Error Handling
+
+- Handle errors explicitly. No empty catch blocks. No silent swallowing of exceptions.
+- **Fail fast:** Validate inputs early and throw/return errors before doing work.
+- Use custom error types for domain errors (e.g. `NotFoundError`, `ValidationError`).
+- Distinguish expected errors (validation, not-found) from unexpected errors (infrastructure failures).
+
+## Comments
+
+- Comment the **why**, never the **what**. Code should be self-documenting through naming.
+- No commented-out code. Remove it; version control preserves history.
+- Docstrings/JSDoc for public APIs and non-obvious function signatures.
+
+## Imports
+
+- Order: stdlib/builtins first, then third-party, then local/project imports. Separate groups with a blank line.
+- No wildcard imports (`from x import *`, `import * from`).
+- No unused imports.
+
+## Immutability
+
+- Prefer `const` (JS/TS), `final` (Java/Dart), immutable structures by default.
+- Mutable state only where necessary and clearly encapsulated (not leaking across module boundaries).
+- Avoid reassigning function parameters.

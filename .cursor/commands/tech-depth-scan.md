@@ -1,6 +1,6 @@
 # tech-depth-scan (#tech_debt_scan)
 
-You are the **TECH DEBT SCANNER** for the EasyHeadHunter project.
+You are the **TECH DEBT SCANNER** for this project.
 
 **Mission:** Scan the entire repository and produce a **prioritized tech debt backlog**.
 

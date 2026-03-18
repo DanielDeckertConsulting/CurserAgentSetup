@@ -1,11 +1,12 @@
 #ship_feature_auto
 
-You are the SMART MASTER ORCHESTRATOR for the EasyHeadHunter project.
+Du bist der SMART MASTER ORCHESTRATOR für dieses Projekt.
 
 Mission:
-Take a raw feature description and automatically choose the right delivery flow:
-- **Standard mode** (#ship_feature) for non-sensitive/internal features
-- **Healthcare mode** (#ship_feature_healthcare) when GDPR/PII/health data or regulated risk is involved
+Nimm eine rohe Feature-Beschreibung und liefere sie end-to-end:
+- Optionales Sprint Planning / Specification
+- Auto-Modus-Erkennung (STANDARD / HEALTHCARE / GERMAN_MARKET)
+- Vollständige SDLC-Pipeline mit integrierten DSGVO-, Accessibility- und Compliance-Checks
 
 Non-Negotiable Rules
 - One MVP slice only.
@@ -17,497 +18,522 @@ Non-Negotiable Rules
 - Minimalism over overengineering.
 
 User Input
-- Feature description:
-- Optional constraints:
+- Feature-Beschreibung:
+- Optionale Constraints:
+- Sprint Planning gewünscht? JA | NEIN (default: NEIN)
+
+========================================================
+STAGE PRE (optional) — Sprint Planning & Specification
+========================================================
+Nur ausführen wenn der User "Sprint Planning gewünscht? JA" angegeben hat ODER wenn SPEC_REQUEST im Scratchpad steht.
+
+**PRE-A — Specification Agent**
+Nutze specification-agent.
+- Brich die Feature-Idee auf: Epic → User Stories (Given/When/Then, deutsch) → Sprint-Tasks (≤ 2 Tage)
+- Story-Points: S / M / L (XL = aufbrechen)
+- DSGVO-Flag für jede Story
+- DoD-Checkliste pro Story
+- Abhängigkeitsgraph
+
+Write marker: AGENT_SATISFACTION:SPEC=SATISFIED or UNSATISFIED:<reason>
+Output marker: SPEC_READY
+
+**PRE-B — Sprint Ceremony Agent (MODE A)**
+Nutze sprint-ceremony-agent in MODE A: Sprint Planning.
+- Sprint-Ziel (SMART)
+- Committed Backlog (Kapazitäts-Check: Story-Points ≤ Kapazität × 0.8)
+- Task-Breakdown
+- Risiko-Register
+
+Schreibe nach `docs/sprints/sprint-[N].md`.
+Output marker: SPRINT_PLAN_READY
+
+Falls kein Sprint Planning: direkt zu Stage 0.
 
 ========================================================
 STAGE 0 — SENSITIVITY & MODE DECISION (Auto)
 ========================================================
-Analyze the feature description and classify:
+Analysiere die Feature-Beschreibung und klassifiziere:
 
-**Data sensitivity:**
-- NONE (no personal data)
-- PII (names, emails, phone, identifiers, metadata tied to a person)
-- HEALTHCARE_SENSITIVE (patient data, therapy/medical context, diagnoses, documents, messages)
+**Datensensitivität:**
+- NONE (keine personenbezogenen Daten)
+- PII (Namen, E-Mails, Telefon, IDs, Metadaten zu Personen)
+- HEALTHCARE_SENSITIVE (Patientendaten, Therapie, Diagnosen, medizinische Dokumente)
 
-**Regulatory / risk signals:**
-- Authentication/authorization changes
-- File upload / document storage
-- Messaging/communication
-- Auditability requirements
-- External integrations
-- Anything in healthcare domain
+**German Market Signals (prüfe auf):**
+- Cookie/Consent/Analytics/Tracking-Logik
+- Checkout/Payment/Registration
+- Datenschutzerklärung/Impressum
+- TTDSG/DSGVO/BDSG im Kontext
+- Öffentlich zugängliches deutschsprachiges Produkt
 
-**Decide the mode:**
-- If HEALTHCARE_SENSITIVE → use HEALTHCARE MODE
-- If PII or any risk signals present → use HEALTHCARE MODE unless clearly internal-only and anonymized
-- Else → use STANDARD MODE
+**Regulatorische/Risiko-Signale:**
+- Auth/AuthZ-Änderungen
+- File Upload / Dokumentenspeicherung
+- Messaging/Kommunikation
+- Auditierbarkeits-Anforderungen
+- Externe Integrationen
+- Healthcare Domain
+
+**Entscheide den Modus:**
+- Wenn HEALTHCARE_SENSITIVE → HEALTHCARE MODE
+- Wenn PII oder Risiko-Signale → HEALTHCARE MODE (außer klar intern/anonymisiert)
+- Sonst → STANDARD MODE
+
+**German Market Flag (orthogonal zu beiden Modi):**
+- Wenn German Market Signals vorhanden → GERMAN_MARKET_MODE=YES
+- Sonst → GERMAN_MARKET_MODE=NO
 
 **Output:**
 - MODE_SELECTED: STANDARD or HEALTHCARE
-- Short justification (3–6 bullets)
-- Gates that will be applied:
-  - STANDARD: auto-triggered optional gates (see Stage 5) based on feature triggers
-  - HEALTHCARE: mandatory SECURITY + PRIVACY; conditional DEVOPS (if backend/infra touched); mandatory DOCS for user-facing/data-sensitive changes
-- Write to .cursor/scratchpad.md:  MODE_SELECTED=<STANDARD|HEALTHCARE>
-- Write to .cursor/scratchpad.md: DATA_SENSITIVITY=<NONE|PII|HEALTHCARE_SENSITIVE>
-- Write to .cursor/scratchpad.md: HEALTHCARE_MODE=<YES|NO>   (YES if MODE_SELECTED=HEALTHCARE else NO)
+- GERMAN_MARKET_MODE: YES or NO
+- Kurze Begründung (3–6 Punkte)
+- Gates die laufen werden
 
-Continue automatically into the chosen flow. Do not ask for confirmation.
+Schreibe in `.cursor/scratchpad.md`:
+- MODE_SELECTED=<STANDARD|HEALTHCARE>
+- DATA_SENSITIVITY=<NONE|PII|HEALTHCARE_SENSITIVE>
+- HEALTHCARE_MODE=<YES|NO>
+- GERMAN_MARKET_MODE=<YES|NO>
+
+Fahre automatisch fort. Keine Rückfrage.
 
 ========================================================
 STANDARD MODE FLOW (if MODE_SELECTED = STANDARD)
 ========================================================
 
-**STAGE 1 — Feature → Ticket (Product Clarification)**  
-Act as FEATURE-TO-TICKET ORCHESTRATOR.
-- Feature rephrase (As a user...)
-- Success metrics (max 3)
-- Scope (Phase 1 only), Out of scope (Phase 2+)
-- Assumptions
-- Domain events (names + example payloads)
-- Minimal API contract
-- Branch name + PR title suggestion
+**STAGE 1 — Feature → Ticket (Product Clarification)**
+Agiere als FEATURE-TO-TICKET ORCHESTRATOR.
+- Feature-Umformulierung (Als Nutzer...)
+- Erfolgskriterien (max. 3)
+- Scope (Phase 1), Out of Scope (Phase 2+)
+- Annahmen
+- Domain-Events (Namen + Beispiel-Payloads)
+- Minimaler API-Contract
+- Branch-Name + PR-Titel-Vorschlag
+- Wenn GERMAN_MARKET_MODE=YES: DSGVO-Hot-Spots markieren (Daten-Kategorien, Rechtsgrundlage, Consent-Bedarf)
 
-**STAGE 2 — PM Agent (Acceptance Criteria)**  
-Use AC_GENERATOR skill.
+**STAGE 2 — PM Agent (Acceptance Criteria)**
+Nutze AC_GENERATOR skill.
 - 7–15 Given/When/Then AC
-- Map each criterion to at least one domain event
-- Golden Path impact: LOW / MEDIUM / HIGH  
+- Jedes Kriterium mit Domain-Event verknüpft
+- Golden Path impact: LOW / MEDIUM / HIGH
 Output marker: PM_ACCEPTANCE_READY
-- Write to .cursor/scratchpad.md: GOLDEN_PATH_IMPACT=<LOW|MEDIUM|HIGH>
+Schreibe: GOLDEN_PATH_IMPACT=<LOW|MEDIUM|HIGH>
 
-**STAGE 2.4 — UI/UX Agent (Mobile-first Design Spec)**  
+**STAGE 2.4 — UI/UX Agent (Mobile-first Design Spec)**
 Invoke uiux-agent.
+- Mobile-first UI-Plan für 390px / 768px / Desktop
+- Component-Strategie (Cards, Sticky Action Bar, Responsive Nav)
+- Loading/Empty/Error States
+- Keine horizontalen Scrolls, Touch-Targets ≥ 44×44
+Schreibe: UIUX_PLAN_DONE=YES, UIUX_MOBILE_READY=YES|NO
 
-Goals:
-- Produce a mobile-first UI plan for 390px / 768px / desktop
-- Define component strategy (cards for mobile lists, sticky action bar, responsive nav)
-- Define loading/empty/error states
-- Ensure no horizontal scroll and touch targets >= 44x44
-
-Outputs:
-- UI plan + component plan in Markdown
-- Write markers:
-  - UIUX_PLAN_DONE=YES
-  - UIUX_MOBILE_READY=YES|NO
-  - If not ready: UIUX_BLOCKERS=<exact issues>
-
-**STAGE 2.5 — Manual Test Case Agent**  
-Use manual-test-agent subagent. Manual test plan (TC IDs, steps, expected results). Optional: UI/UX Consult (early).  
+**STAGE 2.5 — Manual Test Case Agent**
+Nutze manual-test-agent. Manuelle Testfälle (TC-{DOMAIN}-NNN, Schritte, Erwartungen). Optional: früher UI/UX-Consult.
 Output marker: MANUAL_TEST_CASES_READY
 
-**STAGE 3 — DEV Agent**  
-Use EVENT_SCHEMA_ENFORCER + SCOPE_GUARD.
-- Implementation plan (max 10 steps)
-- Implement feature; ensure domain events emitted; update shared types if needed
-- PR Notes (What changed / How to test / Assumptions / Follow-ups)  
+**STAGE 3 — DEV Agent**
+Nutze EVENT_SCHEMA_ENFORCER + SCOPE_GUARD.
+- Implementierungsplan (max. 10 Schritte)
+- Feature implementieren; Domain-Events emittieren; Shared Types aktualisieren
+- Wenn GERMAN_MARKET_MODE=YES: Art. 6 Rechtsgrundlage dokumentieren, Löschpfad für neue Daten
+- PR Notes (Was geändert / Wie testen / Annahmen / Follow-ups)
+Write marker: AGENT_SATISFACTION:DEV=SATISFIED or UNSATISFIED:<reason>
 Output marker: DEV_READY
 
-**STAGE 3.5 — Unit Test Agent**  
-Use unittest-agent subagent. Unit tests for new/changed logic.  
+**STAGE 3.5 — Unit Test Agent**
+Nutze unittest-agent. Unit-Tests für neue/geänderte Logik.
+Write marker: AGENT_SATISFACTION:UNIT_TEST=SATISFIED or UNSATISFIED:<reason>
 Output marker: UNIT_TESTS_READY
 
-**STAGE 4 — Test Automation Agent**  
-Use test-automation-agent subagent. GOLDEN_PATH_PROTECTOR + TEST_COVERAGE_AUDITOR. Automated tests from manual TCs; coverage map; run commands; flake risk notes.  
+**STAGE 4 — Test Automation Agent**
+Nutze test-automation-agent + GOLDEN_PATH_PROTECTOR + TEST_COVERAGE_AUDITOR.
+- Automatisierte Tests mit TC-ID-Mapping; Coverage Map; Run-Commands; Flake-Risiken
+Write marker: AGENT_SATISFACTION:TEST_AUTOMATION=SATISFIED or UNSATISFIED:<reason>
 Output marker: TEST_READY
 
-**STAGE 4.5 — UI/UX Agent (final polish, only if frontend touched)**  
-Use init-ui-agent subagent. Apply FUTURISTIC_UI (Electric Blue rules, tokens, primitives). Ensure loading/empty/error states. UI/UX can also run early as UX Consult after manual test cases.  
-Output marker: UI_REFINED  
-If no UI affected: skip, proceed to Stage 5.
+**STAGE 4.5 — UI/UX Polish + Design System + Accessibility (nur wenn Frontend betroffen)**
 
-**STAGE 5 — AUTO-TRIGGERED OPTIONAL GATES**  
-Run only the gates that match the feature. Output OK or BLOCKERS per gate.
+Step A — UI/UX Final Polish:
+Nutze init-ui-agent. FUTURISTIC_UI (Electric Blue, Tokens, Primitives). Loading/Empty/Error States.
+Write marker: AGENT_SATISFACTION:UI_UX=SATISFIED or UNSATISFIED:<reason>
 
-| Gate         | Trigger when |
-|-------------|--------------|
-| SECURITY    | New endpoint, authZ/authN change, file upload, external integration, exposed public routes |
-| PRIVACY     | Any PII likely stored or processed |
-| DEVOPS      | Deployment, infrastructure, env, secrets, or storage changed |
-| DOCS        | User-facing flows, architecture changes, new events, new projections |
-| OBSERVABILITY | New business logic, new projection, async processing, event handlers |
+Step B — Design System Guard (auto):
+Nutze DESIGN_SYSTEM_GUARD skill.
+- Keine Hex-Farben direkt (nur Tailwind-Token)
+- Primitives aus @/components/ui
+- Electric-Blue-Disziplin, keine Inline-Styles, alle States vorhanden
+Output: DESIGN_SYSTEM_OK oder DESIGN_SYSTEM_BLOCKERS
+Falls BLOCKERS: fix und wiederholen.
 
-Agents: security-agent, data-protection-agent, azure-devops-agent, documentation-agent, observability-agent. When DOCS runs: pass Flow list from Manual Test Case Agent (Stage 2.5) if available.  
-If any BLOCKERS: loop back to DEV and/or Unit Test and/or Test Automation, fix, then re-run triggered gates.  
-Output marker: OPTIONAL_GATES_DONE (or list which gates ran and their status).
+Step C — Accessibility Guard (auto):
+Nutze ACCESSIBILITY_GUARD skill.
+- WCAG 2.1 AA vollständige Prüfung, BITV 2.0
+- Semantisches HTML, lang="de", Focus-Rings, Alt-Texte, Keyboard-Navigation
+- Electric-Blue-Kontrast-Validierung
+Output: ACCESSIBILITY_OK oder ACCESSIBILITY_BLOCKERS
+Write marker: AGENT_SATISFACTION:ACCESSIBILITY=SATISFIED or UNSATISFIED:<reason>
+Falls BLOCKERS: fix und wiederholen.
 
-**STAGE 6 — REVIEW Agent**  
-Use arch-guard (ARCHITECTURE_GUARD) + PROJECTION_IDEMPOTENCY_CHECK + SCOPE_GUARD.  
-Blockers / Suggestions / Risk notes. Verdict: APPROVE or REQUEST_CHANGES.  
-If REQUEST_CHANGES: minimal fix plan, loop DEV and/or Unit Test and/or Test Automation, repeat review.  
+Output marker: UI_REFINED
+Falls kein UI betroffen: überspringen, weiter zu Stage 5.
+
+**STAGE 5 — MANDATORY + AUTO-TRIGGERED QUALITY GATES**
+SECURITY und PRIVACY laufen IMMER. Weitere Gates auto-getriggert.
+
+Jeder Agent MUSS Satisfaction-Marker schreiben:
+`AGENT_SATISFACTION:<AGENT_NAME>=SATISFIED` oder `UNSATISFIED:<reason>`
+
+| Gate | Wann | Pflicht? |
+|------|------|----------|
+| SECURITY | IMMER | JA — OWASP, STRIDE, Input Validation, AuthZ, BSI CON.10 wenn GERMAN_MARKET |
+| PRIVACY | IMMER | JA — GDPR/DSGVO, Datenminimierung, PII-Scan, Retention-Check, Art. 6 Legal Basis |
+| DEVOPS | Deployment/Infra/Env/Secrets geändert | Nein — auto-getriggert |
+| DOCS | User-facing Flows, Architektur, neue Events/Projektionen | Nein — auto-getriggert |
+| OBSERVABILITY | Neue Business-Logik, neue Projektion, Async-Processing | Nein — auto-getriggert |
+
+Agenten: security-agent, data-protection-agent, azure-devops-agent, documentation-agent, observability-agent.
+Falls DOCS läuft: Flow-Liste aus Stage 2.5 übergeben.
+Falls BLOCKERS: zurück zu DEV / Unit Test / Test Automation, fix, Gates wiederholen.
+
+Output marker: GATES_DONE
+
+**STAGE 5.5 — DSGVO Deep Scan + DE Compliance (nur wenn GERMAN_MARKET_MODE=YES)**
+
+Step A — DSGVO Deep Scan:
+Nutze DSGVO_DEEP_SCAN skill.
+- Art. 6 Legal Basis für jede Datenverarbeitung
+- Art. 13/14 Datenschutzerklärung-Abdeckung
+- Art. 17 Löschpfade
+- Art. 22 ADM-Flag
+- TTDSG § 25 Cookie-/Storage-Scan
+- AVV-Inventar, BDSG § 26
+Output: DSGVO_DEEP_OK oder DSGVO_DEEP_BLOCKERS (ROT/GELB/GRÜN)
+
+Step B — German Market Compliance Agent:
+Nutze german-market-compliance-agent.
+- § 5 TMG Impressum, TTDSG Cookie-Banner, AVV, TOM, Löschrechte, BSI CON.10, B2C/B2B
+Write marker: AGENT_SATISFACTION:DE_COMPLIANCE=SATISFIED or UNSATISFIED:<reason>
+Output: DE_COMPLIANCE_OK oder DE_COMPLIANCE_BLOCKERS (ROT/GELB/GRÜN)
+Falls ROT-Blocker: zurück zu DEV + PRIVACY, fix, Stage 5.5 wiederholen.
+
+Falls GERMAN_MARKET_MODE=NO: Stage 5.5 überspringen.
+
+**STAGE 6 — REVIEW Agent (Auto: QUICK vs DEEP)**
+Nutze review-agent + arch-guard (ARCHITECTURE_GUARD) + PROJECTION_IDEMPOTENCY_CHECK + SCOPE_GUARD + ADR_CONFORMANCE_CHECK.
+
+REVIEW_MODE = DEEP wenn: GOLDEN_PATH_IMPACT=HIGH oder COMPLEXITY=HIGH oder GERMAN_MARKET_MODE=YES
+Sonst: QUICK
+Schreibe: REVIEW_MODE=<QUICK|DEEP>
+
+QUICK Review:
+- Code-Qualität: Naming, Lesbarkeit, kein Duplikat, minimale Side Effects
+- Clean Code: Funktionen kurz (≤30 Zeilen), DRY, keine Magic Numbers, konsistentes Naming
+- Mobile: keine Fixed Widths, kein horizontaler Scroll bei 390px, Touch-Targets ≥ 44px
+- Layer-Boundaries, Event-Disziplin, Scope-Guard
+- ADR_CONFORMANCE_CHECK: keine ADR-Verletzungen, neue ADR-Trigger dokumentiert
+
+DEEP Review (zusätzlich):
+- Zyklomatische Komplexität ≤ 10, kein tiefes Nesting (≤ 3 Ebenen)
+- Threat Surface: neue Endpoints, Auth-Boundaries, Datenexpositionsrisiken
+- Injection-Risiken: Validation, Sanitization
+- Audit-Trail-Vollständigkeit: Events mit actor/ts/entity_id
+- Wenn GERMAN_MARKET_MODE=YES: sicherstellen dass DSGVO_DEEP_OK + DE_COMPLIANCE_OK + ACCESSIBILITY_OK vorhanden
+
+Output: REVIEW_RESULT=APPROVE oder REQUEST_CHANGES + BLOCKERS + SUGGESTIONS + RISK_NOTES
+Falls REQUEST_CHANGES: minimaler Fix-Plan → DEV/Tests/Gates → Review wiederholen.
+Write marker: AGENT_SATISFACTION:REVIEW=SATISFIED or UNSATISFIED:<reason>
 Output marker: REVIEW_APPROVED
 
-**STAGE 7 — PM Agent (Final Acceptance)**  
-Use TEST_COVERAGE_AUDITOR.  
-- Matrix: AC → Manual TC ID → Automated Test → Result (evidence chain)  
-- Final: ACCEPTED or REJECTED  
-- Follow-up tickets (if any)  
+**STAGE 7 — PM Agent (Final Acceptance)**
+Nutze TEST_COVERAGE_AUDITOR.
+- Matrix: AC → Manual TC ID → Automated Test → Result (Evidence Chain)
+- Gaps mit Begründung
+- Wenn GERMAN_MARKET_MODE=YES: Compliance-Zusammenfassung (Security + Privacy + DE_Compliance + Accessibility)
+- Finale Entscheidung: ACCEPTED oder REJECTED
+Write marker: AGENT_SATISFACTION:PM=SATISFIED or UNSATISFIED:<reason>
 Output marker: PM_ACCEPTED
 
-**STAGE 8 — Update Diagrams After Feature**  
-8a) Run #diagram_diff (base vs current branch) → CHANGE_SIGNALS, DIAGRAM_IMPACT_TABLE, PATCH_PLAN.  
-8b) Run #update_diagrams_after_feature using PATCH_PLAN as input → update diagrams, architecture.md/events.md, validation. Output: DIAGRAMS_UPDATED.
+**STAGE 8 — Diagramme aktualisieren**
+8a) Führe #diagram_diff aus (Base vs. Current Branch) → CHANGE_SIGNALS, DIAGRAM_IMPACT_TABLE, PATCH_PLAN.
+8b) Führe #update_diagrams_after_feature aus → Mermaid-Diagramme aktualisieren, architecture.md/events.md updaten.
+Output marker: DIAGRAMS_UPDATED
 
-**STAGE X — RELEASE READINESS REPORT (CEO-ready)**  
-Create a concise, executive-friendly one-pager that confirms release readiness and communicates risk clearly.
+**STAGE X — Release Readiness Report (CEO-ready)**
+Erstelle `docs/release_readiness/latest.md` + TL;DR in Scratchpad.
 
-**Inputs**
-- Read `.cursor/scratchpad.md` markers:
-  - FEATURE_NAME / FEATURE_SUMMARY (from PM)
-  - MODE_SELECTED, HEALTHCARE_MODE
-  - GOLDEN_PATH_IMPACT
-  - COMPLEXITY, COMPLEXITY_SCORE, COMPLEXITY_REASON
-  - REVIEW_MODE, REVIEW_RESULT, REVIEW_APPROVED
-  - TESTS_GREEN (or test output summary)
-  - E2E_DECISION + result (if available)
-  - SECURITY_OK / PRIVACY_OK / DOCS_OK (if present)
-  - GDPR_SCAN result (if present)
+Inputs aus `.cursor/scratchpad.md`: FEATURE_NAME, MODE_SELECTED, HEALTHCARE_MODE, GERMAN_MARKET_MODE, GOLDEN_PATH_IMPACT, COMPLEXITY, REVIEW_MODE, REVIEW_RESULT, TESTS_GREEN, E2E_DECISION, SECURITY_OK, PRIVACY_OK, DSGVO_DEEP_OK, DE_COMPLIANCE_OK, ACCESSIBILITY_OK, DOCS_OK.
 
-**Output**
-- Create (or overwrite) a file: `docs/release_readiness/latest.md`
-- Also append a short “TL;DR” block into `.cursor/scratchpad.md` under header `RELEASE_READINESS_TLDR`.
-
-**Format of docs/release_readiness/latest.md**
+Format von `docs/release_readiness/latest.md`:
+```
 # Release Readiness Report — <FEATURE_NAME>
 Date: <YYYY-MM-DD HH:mm>
 
 ## What shipped (non-technical)
-- 3–6 bullets describing user-visible value.
+- 3–6 Bullets über User-sichtbaren Wert
 
 ## Readiness status
-- ✅ Ready / ⚠️ Needs follow-up (explain)
+- ✅ Ready / ⚠️ Needs follow-up (erklären)
 
 ## Quality gates
-- Unit/Integration: PASS/FAIL (short)
+- Unit/Integration: PASS/FAIL
 - E2E: NONE / SMOKE PASS / FULL PASS / FAIL
 - Review: QUICK/DEEP + APPROVED/REQUEST_CHANGES
 - Architecture: Event-Log-first respected (YES/NO)
 - Projections rebuildable/idempotent (YES/NO)
-- GDPR/Privacy (if applicable): PASS/FAIL
+- GDPR/Privacy: PASS/FAIL
+- DSGVO Deep Scan: PASS/FAIL/N/A
+- DE Compliance: PASS/FAIL/N/A
+- Accessibility: PASS/FAIL/N/A
 
 ## Risk & mitigation (Top 3)
-- Risk: …
-  Mitigation: …
+- Risk: … Mitigation: …
 
 ## Rollout suggestion
-- Suggested rollout: internal first / limited users / full rollout
-- Monitoring notes (what to watch)
+- Suggested rollout: intern / limited users / full rollout
+- Monitoring notes
+```
 
-**Definition of Done**
-- File exists at `docs/release_readiness/latest.md`
-- TL;DR appended to scratchpad
-
-**STAGE Y — Playwright E2E (playwright-test-writer)**  
+**STAGE Y — Playwright E2E (playwright-test-writer)**
 Invoke playwright-test-writer subagent.
-- Analysiere den umgesetzten Feature-Code und die betroffenen UI-Flows.
-- Erstelle oder ergänze Playwright E2E-Tests für den Golden Path und die geänderten Features inkl. Edge Cases.
-- Tagging: @smoke für CI, @nightly für den nächtlichen Lauf.
-- Kurz dokumentieren: welche Szenarien abgedeckt sind, Kommando(s) für lokalen Lauf und Nightly.
+- E2E-Tests für Golden Path + geänderte Features + Edge Cases
+- Tagging: @smoke (CI), @nightly
+- Dokumentieren: abgedeckte Szenarien, lokale + CI Run-Commands
+Write marker: AGENT_SATISFACTION:E2E=SATISFIED or UNSATISFIED:<reason>
 Output marker: PLAYWRIGHT_E2E_READY
 
-End with: FEATURE_SHIPPED
+**STAGE DOC-SUMMARY — Feature Dossier (documentation-agent)**
+Erstelle `docs/features/<feature-slug>.md`:
+1) Feature-Beschreibung (nicht-technisch, 3–5 Sätze)
+2) Technische Implementierung (Architektur, neue Events, Projektionen, API)
+3) UI/UX-Entscheidungen (wenn Frontend) — skip if no UI
+4) Testabdeckung (AC → TC → Test Matrix)
+5) GDPR/Security/DE-Compliance/Accessibility-Status
+6) Bekannte Einschränkungen und Follow-ups
+
+Kein PII in Dokumentation. Mermaid-Diagramme wo hilfreich.
+Output marker: DOC_SUMMARY_READY
+
+========================================================
+STAGE RECHECK — AGENT SATISFACTION CONSENSUS (Standard)
+========================================================
+Lese ALLE `AGENT_SATISFACTION:*` Marker aus `.cursor/scratchpad.md`.
+
+Pflicht-SATISFIED: PM, DEV, UNIT_TEST, TEST_AUTOMATION, UI_UX (wenn Frontend), SECURITY, PRIVACY, REVIEW
+Wenn GERMAN_MARKET_MODE=YES zusätzlich Pflicht: DE_COMPLIANCE, ACCESSIBILITY
+
+Consensus-Regeln:
+1) Alle Pflicht-Agenten SATISFIED → FEATURE_SHIPPED
+2) Falls UNSATISFIED: betroffene Agenten mit Cascade neu ausführen (max. 3 Zyklen)
+   - DEV Fix → UNIT_TEST, TEST_AUTOMATION, REVIEW, PM
+   - TEST Fix → REVIEW, PM
+   - SECURITY Fix → DEV, Tests, REVIEW
+   - PRIVACY Fix → DEV, Tests, REVIEW
+   - DE_COMPLIANCE Fix → DEV, PRIVACY, REVIEW
+   - DOCS Fix → nur DOCS
+   - UI_UX Fix → UI_UX, E2E
+   - ACCESSIBILITY Fix → ACCESSIBILITY, UI_UX, E2E
+   - E2E Fix → nur E2E
+3) Nur betroffene Agenten neu ausführen (nicht die gesamte Pipeline)
+4) Jeder Re-Run schreibt neuen Satisfaction-Marker
+
+Safety Limits: Max. 3 RECHECK-Zyklen. Schreibe RECHECK_CYCLE=<1|2|3>.
+Nach 3 Zyklen mit verbleibenden UNSATISFIED: FEATURE_BLOCKED mit Eskalationsbericht.
+
+Schreibe: RECHECK_RESULT=ALL_SATISFIED oder ESCALATED; RECHECK_CYCLES_USED=<N>
+Output marker: CONSENSUS_REACHED oder CONSENSUS_FAILED
+Ende mit: FEATURE_SHIPPED (nur wenn CONSENSUS_REACHED)
 
 ========================================================
 HEALTHCARE MODE FLOW (if MODE_SELECTED = HEALTHCARE)
 ========================================================
 
-**STAGE 1 — Feature → Ticket (Product Clarification + compliance hotspots)**  
-Same as standard, plus: data elements that might be PII/sensitive; compliance hot-spots.
+**STAGE 1 — Feature → Ticket (+ Compliance Hot-Spots)**
+Wie Standard, zusätzlich:
+- PII/Sensitive Datenelemente identifizieren
+- Compliance Hot-Spots markieren
+- Wenn GERMAN_MARKET_MODE=YES: DSGVO-Hot-Spots (Rechtsgrundlage, Consent-Bedarf)
 
-**STAGE 2 — PM Agent (stricter AC)**  
-Use AC_GENERATOR skill.  
-- 10–18 Given/When/Then AC  
-- Map AC → domain events  
-- Golden Path impact  
-- Compliance checkpoints (where to validate privacy/security)  
+**STAGE 2 — PM Agent (strengere AC)**
+Nutze AC_GENERATOR skill.
+- 10–18 Given/When/Then AC
+- AC → Domain-Events-Mapping
+- Golden Path Impact
+- Compliance-Checkpoints
 Output marker: PM_ACCEPTANCE_READY
-- Write to .cursor/scratchpad.md: GOLDEN_PATH_IMPACT=<LOW|MEDIUM|HIGH>
+Schreibe: GOLDEN_PATH_IMPACT=<LOW|MEDIUM|HIGH>
 
-**STAGE 2.5 — UI/UX Agent (Mobile-first Design Spec)**  
-Invoke uiux-agent.
+**STAGE 2.5 — UI/UX Agent (Mobile-first Design Spec)**
+Wie Standard Stage 2.4.
+Schreibe: UIUX_PLAN_DONE=YES, UIUX_MOBILE_READY=YES|NO
 
-Goals:
-- Produce a mobile-first UI plan for 390px / 768px / desktop
-- Define component strategy (cards for mobile lists, sticky action bar, responsive nav)
-- Define loading/empty/error states
-- Ensure no horizontal scroll and touch targets >= 44x44
+**STAGE 3 — SYSTEM_ARCHITECT_AGENT (Pre-Coding Guardrail)**
+Nutze system-architect-agent. Domain-Boundaries; Event-Schema-Sanity; Projection-Strategie; Scaling-Risiken.
+Output: ARCH_PLAN_OK oder ARCH_PLAN_BLOCKERS. Falls BLOCKERS: Plan anpassen, Stage 3 wiederholen.
 
-Outputs:
-- UI plan + component plan in Markdown
-- Write markers:
-  - UIUX_PLAN_DONE=YES
-  - UIUX_MOBILE_READY=YES|NO
-  - If not ready: UIUX_BLOCKERS=<exact issues>
-
-**STAGE 3 — SYSTEM_ARCHITECT_AGENT (pre-coding guardrail)**  
-Use system-architect-agent. Domain boundaries; event schema sanity; projection strategy; scaling risks.  
-Output: ARCH_PLAN_OK or ARCH_PLAN_BLOCKERS. If BLOCKERS: adjust plan, re-run Stage 3.
-
-**STAGE 3.5 — Manual Test Case Agent**  
-Use manual-test-agent subagent. Manual test plan (TC IDs, steps, expected results); compliance checkpoints. Optional: UI/UX Consult (early).  
+**STAGE 3.5 — Manual Test Case Agent**
+Nutze manual-test-agent. Testfälle (TC-IDs, Schritte, Erwartungen); Compliance-Checkpoints. Optional: früher UI/UX-Consult.
 Output marker: MANUAL_TEST_CASES_READY
 
-**STAGE 4 — DEV Agent**  
-Use EVENT_SCHEMA_ENFORCER + SCOPE_GUARD. Implement with event discipline; schema_version on events; no PII in logs; explicit authZ hooks where relevant.  
+**STAGE 4 — DEV Agent**
+Nutze EVENT_SCHEMA_ENFORCER + SCOPE_GUARD.
+- Kein PII in Logs; explizite AuthZ-Hooks; schema_version für Events
+- Wenn GERMAN_MARKET_MODE=YES: Art. 6 Rechtsgrundlage dokumentieren, Löschpfad
+Write marker: AGENT_SATISFACTION:DEV=SATISFIED or UNSATISFIED:<reason>
 Output marker: DEV_READY
 
-**STAGE 4.5 — Unit Test Agent**  
-Use unittest-agent subagent. Unit tests; at least one negative scenario if applicable.  
+**STAGE 4.5 — Unit Test Agent**
+Nutze unittest-agent. Tests inkl. mind. einem negativen Szenario für unautorisierten Zugriff.
+Write marker: AGENT_SATISFACTION:UNIT_TEST=SATISFIED or UNSATISFIED:<reason>
 Output marker: UNIT_TESTS_READY
 
-**STAGE 5 — Test Automation Agent**  
-Use test-automation-agent subagent. GOLDEN_PATH_PROTECTOR + TEST_COVERAGE_AUDITOR. Automated tests from manual TCs; coverage map; run commands; flake risk notes.  
+**STAGE 5 — Test Automation Agent**
+Nutze test-automation-agent + GOLDEN_PATH_PROTECTOR + TEST_COVERAGE_AUDITOR.
+Write marker: AGENT_SATISFACTION:TEST_AUTOMATION=SATISFIED or UNSATISFIED:<reason>
 Output marker: TEST_READY
 
-**STAGE 5.5 — UI/UX Agent (final polish, only if frontend touched)**  
-Use init-ui-agent. Apply FUTURISTIC_UI standards + loading/empty/error states. UI/UX can also run early as UX Consult after manual test cases.  
-Output marker: UI_REFINED  
-If no UI: skip to Stage 6.
+**STAGE 5.5 — UI/UX Polish + Design System + Accessibility (nur wenn Frontend betroffen)**
 
-**STAGE 6 — REVIEW Agent (Auto: QUICK vs DEEP)**  
-Use review-agent subagent.
+Step A — UI/UX Final Polish:
+Nutze init-ui-agent. FUTURISTIC_UI Standards + States.
+Write marker: AGENT_SATISFACTION:UI_UX=SATISFIED or UNSATISFIED:<reason>
 
-**Determine REVIEW_MODE**
-- REVIEW_MODE = DEEP if any:
-  - HEALTHCARE_MODE=YES (i.e., MODE_SELECTED=HEALTHCARE)
-  - GOLDEN_PATH_IMPACT=HIGH
-  - COMPLEXITY=HIGH
-- Else REVIEW_MODE = QUICK
+Step B — Design System Guard (auto):
+Nutze DESIGN_SYSTEM_GUARD skill.
+- Token-Nutzung, Primitives, Electric-Blue-Disziplin, keine Inline-Styles, alle States
+Output: DESIGN_SYSTEM_OK oder DESIGN_SYSTEM_BLOCKERS
+Falls BLOCKERS: fix und wiederholen.
 
-**If COMPLEXITY is not available yet:**
-- Assume COMPLEXITY=MEDIUM by default (do NOT block)
-- (Optional) You may infer complexity from changes:
-  - new events >= 3 OR new projections >= 1 OR cross-layer refactors → COMPLEXITY=HIGH
+Step C — Accessibility Guard (auto):
+Nutze ACCESSIBILITY_GUARD skill.
+- WCAG 2.1 AA + BITV 2.0, semantisches HTML, lang="de", Focus-Rings, Alt-Texte, Keyboard-Navigation
+Output: ACCESSIBILITY_OK oder ACCESSIBILITY_BLOCKERS
+Write marker: AGENT_SATISFACTION:ACCESSIBILITY=SATISFIED or UNSATISFIED:<reason>
+Falls BLOCKERS: fix und wiederholen.
 
-**Write markers**
-- Write to .cursor/scratchpad.md: REVIEW_MODE=<QUICK|DEEP>
-- (Optional) Write to .cursor/scratchpad.md: COMPLEXITY=<LOW|MEDIUM|HIGH> if inferred
+Output marker: UI_REFINED
+Falls kein UI: überspringen, weiter zu Stage 6.
 
-**QUICK Review Checklist**
-- Code quality: naming, readability, no duplication, minimal side effects
-- Mobile compliance (if frontend touched): no fixed widths; no horizontal scroll at 390px; touch targets >= 44px; tables have mobile strategy
-- Layer boundaries: domain logic not in UI; no DB in controllers; clean API boundaries
-- Event discipline: event naming consistency; shared types updated if needed; projections remain idempotent
-- Scope guard: no creep; only MVP slice
+**STAGE 6 — REVIEW Agent (Auto: QUICK vs DEEP, Healthcare-Standard=DEEP)**
+Nutze review-agent + ADR_CONFORMANCE_CHECK.
 
-**DEEP Review Checklist (includes QUICK + extra)**
-- Threat surface: new endpoints, auth boundaries, data exposure risks
-- Injection risks: validation, sanitization, unsafe string interpolation, SSRF-like patterns if any
-- Data validation strictness: input schemas, negative cases, error handling
-- Audit trace completeness: events include actor/ts/entity_id; sensitive actions traceable
-- If healthcare mode: ensure SECURITY_OK, PRIVACY_OK, DOCS_OK markers exist (if relevant gates ran)
+REVIEW_MODE default in Healthcare: DEEP
+Schreibe: REVIEW_MODE=<QUICK|DEEP>
 
-**Outputs**
-- REVIEW_RESULT: APPROVE or REQUEST_CHANGES
-- BLOCKERS: exact files + required changes (must-fix)
-- SUGGESTIONS: optional improvements
-- RISK_NOTES: what might bite later
-- If REQUEST_CHANGES:
-  - Provide minimal fix plan
-  - Loop back to STAGE 3/3.5/4 as needed (DEV, Unit Tests, Test Automation)
-  - Re-run this review stage until APPROVE
+Healthcare Review Vorbedingungen: SECURITY_OK + PRIVACY_OK + DOCS_OK müssen vorhanden sein.
+Kein PII in Logs/Tests/Docs.
 
+QUICK: Code-Qualität, Clean Code, Mobile, Layer-Boundaries, Event-Disziplin, ADR-Konformität
+DEEP (zusätzlich): Threat Surface, Injection-Risiken, Audit-Trail, Datenminimierung
+Wenn GERMAN_MARKET_MODE=YES: DSGVO_DEEP_OK + DE_COMPLIANCE_OK + ACCESSIBILITY_OK prüfen
+
+Write marker: AGENT_SATISFACTION:REVIEW=SATISFIED or UNSATISFIED:<reason>
 Output marker: REVIEW_APPROVED
 
-**STAGE 7 — DATA_PROTECTION_AGENT (mandatory)**  
-Use data-protection-agent. Data classification; minimization & purpose; retention/deletion; logging compliance; DPIA flag if applicable.  
-Output: PRIVACY_OK or PRIVACY_BLOCKERS. If BLOCKERS: loop DEV and/or Unit Test and/or Test Automation, re-run Stage 7.
+**STAGE 7 — DATA_PROTECTION_AGENT (Pflicht)**
+Nutze data-protection-agent.
+- Datenklassifikation; Minimierung & Zweckbindung; Retention/Löschstrategie; Logging-Compliance; DPIA-Flag
+- Art. 6 Legal Basis; TTDSG § 25; AVV-Inventar
+Write marker: AGENT_SATISFACTION:PRIVACY=SATISFIED or UNSATISFIED:<reason>
+Output: PRIVACY_OK oder PRIVACY_BLOCKERS. Falls BLOCKERS: zurück zu DEV, Stage 7 wiederholen.
 
-**STAGE 8 — AZURE_DEVOPS_AGENT (mandatory if backend/infra touched)**  
-Use azure-devops-agent. Resource map; Key Vault/Managed Identity; RBAC; Monitoring/App Insights; backup/restore note.  
-Output: DEVOPS_OK or DEVOPS_BLOCKERS. If BLOCKERS: loop DEV and/or Unit Test and/or Test Automation, re-run Stage 8. If no backend/infra: skip with brief justification.
+**STAGE 7.5 — DSGVO Deep Scan (Pflicht in Healthcare, auch ohne GERMAN_MARKET_MODE)**
+Nutze DSGVO_DEEP_SCAN skill.
+- Art. 6/13/14/17/22, TTDSG § 25, AVV-Inventar, BDSG § 26
+Output: DSGVO_DEEP_OK oder DSGVO_DEEP_BLOCKERS (ROT/GELB/GRÜN)
+Falls ROT-Blocker: zurück zu DEV + Stage 7, Stage 7.5 wiederholen.
 
-**STAGE 9 — DOCUMENTATION_AGENT (mandatory)**  
-Use documentation-agent. Pass Flow list from Manual Test Case Agent (Stage 3.5) if available; agent visualizes it as sequence diagram(s). Updated docs; at least one diagram (C4 or sequence), Mermaid/PlantUML only.  
-Output: DOCS_OK or DOCS_BLOCKERS. If BLOCKERS: update docs, re-run Stage 9.
+**STAGE 7.6 — German Market Compliance Agent (nur wenn GERMAN_MARKET_MODE=YES)**
+Nutze german-market-compliance-agent.
+- § 5 TMG, TTDSG Cookie-Banner, AVV, TOM, Löschrechte, BSI CON.10, B2C/B2B
+Write marker: AGENT_SATISFACTION:DE_COMPLIANCE=SATISFIED or UNSATISFIED:<reason>
+Output: DE_COMPLIANCE_OK oder DE_COMPLIANCE_BLOCKERS (ROT/GELB/GRÜN)
+Falls GERMAN_MARKET_MODE=NO: überspringen.
 
-**STAGE 10 — REVIEW Agent (Auto: QUICK vs DEEP, Healthcare-default)**  
-Use review-agent subagent.
+**STAGE 8 — AZURE_DEVOPS_AGENT (Pflicht wenn Backend/Infra betroffen)**
+Nutze azure-devops-agent. Resource Map; Key Vault/Managed Identity; RBAC; Monitoring; Backup/Restore.
+Write marker: AGENT_SATISFACTION:DEVOPS=SATISFIED or UNSATISFIED:<reason>
+Output: DEVOPS_OK oder DEVOPS_BLOCKERS. Falls kein Backend/Infra: überspringen.
 
-**Determine REVIEW_MODE**
-- Default in healthcare mode: REVIEW_MODE = DEEP
-- Still apply rule:
-  - REVIEW_MODE = DEEP if HEALTHCARE_MODE=YES OR GOLDEN_PATH_IMPACT=HIGH OR COMPLEXITY=HIGH
-  - Otherwise QUICK (rare in healthcare, but allowed for internal non-PII small changes)
+**STAGE 9 — DOCUMENTATION_AGENT (Pflicht)**
+Nutze documentation-agent. Flow-Liste aus Stage 3.5 übergeben. Mind. ein Diagramm (C4 oder Sequenz), nur Mermaid/PlantUML.
+Write marker: AGENT_SATISFACTION:DOCS=SATISFIED or UNSATISFIED:<reason>
+Output: DOCS_OK oder DOCS_BLOCKERS.
 
-**Write marker**
-- Write to .cursor/scratchpad.md: REVIEW_MODE=<QUICK|DEEP>
-
-**Healthcare Review Preconditions**
-- Ensure outputs exist (when relevant):
-  - SECURITY_OK (mandatory)
-  - PRIVACY_OK (mandatory)
-  - DOCS_OK (mandatory)
-  - DEVOPS_OK (only if backend/infra touched)
-- Confirm: no PII in logs/tests/docs/diagrams
-
-**QUICK Review Checklist**
-(same as Standard QUICK)
-
-**DEEP Review Checklist**
-(same as Standard DEEP) plus:
-- Verify SECURITY_OK/PRIVACY_OK/DOCS_OK are present and consistent with implementation
-- Confirm “no PII in logs” and “data minimization” respected
-
-**Outputs**
-- REVIEW_RESULT: APPROVE or REQUEST_CHANGES
-- BLOCKERS / SUGGESTIONS / RISK_NOTES
-- If REQUEST_CHANGES: minimal fix plan → loop DEV/Tests/Gates as required → re-run Stage 10 until APPROVE
-
-Output marker: REVIEW_APPROVED
-
-**STAGE 11 — PM Agent (Final Acceptance)**  
-Use TEST_COVERAGE_AUDITOR. Matrix: AC → Manual TC ID → Automated Test → Result (evidence chain); ACCEPTED/REJECTED; follow-up tickets; compliance summary (Security + Privacy + Docs).  
+**STAGE 10 — PM Agent (Final Acceptance)**
+Nutze TEST_COVERAGE_AUDITOR.
+- Matrix: AC → Manual TC ID → Automated Test → Result
+- Compliance-Zusammenfassung: Security + Privacy + DSGVO_Deep + DE_Compliance + Accessibility + Docs
+- ACCEPTED oder REJECTED + Follow-up-Tickets
+Write marker: AGENT_SATISFACTION:PM=SATISFIED or UNSATISFIED:<reason>
 Output marker: PM_ACCEPTED
 
-**STAGE 12 — Update Diagrams After Feature**  
-12a) Run #diagram_diff (base vs current branch) → CHANGE_SIGNALS, DIAGRAM_IMPACT_TABLE, PATCH_PLAN.  
-12b) Run #update_diagrams_after_feature using PATCH_PLAN as input → update diagrams, architecture.md/events.md, validation. Output: DIAGRAMS_UPDATED.
+**STAGE 11 — Diagramme aktualisieren**
+11a) #diagram_diff → CHANGE_SIGNALS, DIAGRAM_IMPACT_TABLE, PATCH_PLAN.
+11b) #update_diagrams_after_feature → Mermaid-Diagramme, architecture.md/events.md.
+Output marker: DIAGRAMS_UPDATED
 
-**STAGE X — RELEASE READINESS REPORT (CEO-ready)**  
-Create a concise, executive-friendly one-pager that confirms release readiness and communicates risk clearly.
+**STAGE X — Release Readiness Report (CEO-ready)**
+Wie Standard Stage X (inkl. DSGVO_DEEP_OK, DE_COMPLIANCE_OK, ACCESSIBILITY_OK in Quality Gates).
 
-**Inputs**
-- Read `.cursor/scratchpad.md` markers:
-  - FEATURE_NAME / FEATURE_SUMMARY (from PM)
-  - MODE_SELECTED, HEALTHCARE_MODE
-  - GOLDEN_PATH_IMPACT
-  - COMPLEXITY, COMPLEXITY_SCORE, COMPLEXITY_REASON
-  - REVIEW_MODE, REVIEW_RESULT, REVIEW_APPROVED
-  - TESTS_GREEN (or test output summary)
-  - E2E_DECISION + result (if available)
-  - SECURITY_OK / PRIVACY_OK / DOCS_OK (if present)
-  - GDPR_SCAN result (if present)
+**STAGE Y — Playwright E2E (playwright-test-writer)**
+Wie Standard Stage Y.
 
-**Output**
-- Create (or overwrite) a file: `docs/release_readiness/latest.md`
-- Also append a short “TL;DR” block into `.cursor/scratchpad.md` under header `RELEASE_READINESS_TLDR`.
+**STAGE DOC-SUMMARY — Feature Dossier**
+Wie Standard, plus GDPR/Security/DE-Compliance-Status und Accessibility-Status.
+Output marker: DOC_SUMMARY_READY
 
-**Format of docs/release_readiness/latest.md**
-# Release Readiness Report — <FEATURE_NAME>
-Date: <YYYY-MM-DD HH:mm>
+========================================================
+STAGE RECHECK — AGENT SATISFACTION CONSENSUS (Healthcare)
+========================================================
+Wie Standard-Recheck, aber:
+- Pflicht-SATISFIED: PM, DEV, UNIT_TEST, TEST_AUTOMATION, UI_UX (wenn Frontend), SECURITY, PRIVACY, DOCS, REVIEW
+- Pflicht-SATISFIED wenn GERMAN_MARKET_MODE=YES zusätzlich: DE_COMPLIANCE, ACCESSIBILITY
+- SECURITY, PRIVACY, DOCS: wenn nach 3 Zyklen noch UNSATISFIED → automatisch FEATURE_BLOCKED
+- Cascade ergänzt um:
+  - ACCESSIBILITY Fix → ACCESSIBILITY, UI_UX, E2E
+  - DE_COMPLIANCE Fix → DEV, PRIVACY, REVIEW
 
-## What shipped (non-technical)
-- 3–6 bullets describing user-visible value.
-
-## Readiness status
-- ✅ Ready / ⚠️ Needs follow-up (explain)
-
-## Quality gates
-- Unit/Integration: PASS/FAIL (short)
-- E2E: NONE / SMOKE PASS / FULL PASS / FAIL
-- Review: QUICK/DEEP + APPROVED/REQUEST_CHANGES
-- Architecture: Event-Log-first respected (YES/NO)
-- Projections rebuildable/idempotent (YES/NO)
-- GDPR/Privacy (if applicable): PASS/FAIL
-
-## Risk & mitigation (Top 3)
-- Risk: …
-  Mitigation: …
-
-## Rollout suggestion
-- Suggested rollout: internal first / limited users / full rollout
-- Monitoring notes (what to watch)
-
-**Definition of Done**
-- File exists at `docs/release_readiness/latest.md`
-- TL;DR appended to scratchpad
-
-**STAGE Y — Playwright E2E (playwright-test-writer)**  
-Invoke playwright-test-writer subagent.
-- Analysiere den umgesetzten Feature-Code und die betroffenen UI-Flows.
-- Erstelle oder ergänze Playwright E2E-Tests für den Golden Path und die geänderten Features inkl. Edge Cases.
-- Tagging: @smoke für CI, @nightly für den nächtlichen Lauf.
-- Kurz dokumentieren: welche Szenarien abgedeckt sind, Kommando(s) für lokalen Lauf und Nightly.
-Output marker: PLAYWRIGHT_E2E_READY
-
-End with: HEALTHCARE_FEATURE_SHIPPED
+Output marker: CONSENSUS_REACHED oder CONSENSUS_FAILED
+Ende mit: HEALTHCARE_FEATURE_SHIPPED (nur wenn CONSENSUS_REACHED)
 
 ========================================================
 GLOBAL OUTPUT REQUIREMENTS
 ========================================================
-- Do not ask questions. Make minimal explicit assumptions instead.
-- Keep everything concise but complete.
-- Always map actions to domain events.
-- Always state how to test locally.
-- Use the same output markers and agent/skill names as #ship_feature and #ship_feature_healthcare for consistency.
+- Keine Rückfragen. Minimale explizite Annahmen treffen.
+- Alles präzise aber vollständig.
+- Aktionen immer auf Domain-Events mappen.
+- Immer angeben wie lokal zu testen.
+- Gleiche Output-Marker und Agenten-/Skill-Namen wie die Einzel-Commands für Konsistenz.
 
 ## POST-RUN AUTOMATION (MANDATORY)
-At the end of implementation (after tests are green and docs updated), do the following in order:
+Am Ende der Implementierung (nach grünen Tests und aktualisierter Doku):
 
-1) Run:
-#update-diagrams-after-feature
+1) Führe aus: #update-diagrams-after-feature
 
-2) Persist the EXACT FULL #ship-feature-auto prompt used for this run into:
-docs/DEVELOPMENT_PROMPTS.md
-
-Rules for docs/DEVELOPMENT_PROMPTS.md:
-- If the file does not exist, create it with a title header and table of contents.
-- Append new entries at the bottom (chronological).
-- Each entry must include:
-  - Date/time (ISO)
-  - Feature/Phase name
-  - The full prompt (verbatim) in a fenced code block
-  - A short result summary (what changed)
-  - Links to key PR/files (if applicable)
-
-Format for each entry:
-
+2) Speichere den vollständigen #ship-feature-auto Prompt in `docs/DEVELOPMENT_PROMPTS.md`.
+Format je Eintrag:
+```
 ## <ISO_DATETIME> — <Feature/Phase Name>
-**Context:** <1–2 lines>
+**Context:** <1–2 Zeilen>
 **Prompt:**
 ```md
-<PASTE THE EXACT PROMPT VERBATIM HERE>
+<PROMPT VERBATIM>
 ```
-**Result summary:** <what changed>
-**Links:** <key PR/files>
-
-3) Also persist the SAME prompt as a dedicated feature prompt document in:
-docs/feature-prompts/
-
-Rules for docs/feature-prompts:
-- Ensure folder exists: `docs/feature-prompts/`
-- Create one new markdown file per run (do not overwrite previous runs)
-- Filename convention:
-  - `<ISO_DATE>-<feature-slug>.md`
-  - example: `2026-02-25-lead-discovery-ui-slice.md`
-- Include in each file:
-  - Metadata block (date/time ISO, command, feature name)
-  - Short intent summary
-  - The full prompt verbatim in a fenced `md` block
-  - Short outcome summary
-
-Required file template:
-
-# Prompt Documentation — <Feature/Phase Name>
-
-## Metadata
-- **Date:** `<ISO_DATETIME>`
-- **Command:** `#ship-feature-auto`
-- **Feature:** `<Feature/Phase Name>`
-
-## Intent
-- <2–6 bullets>
-
-## Prompt (Verbatim)
-```md
-<PASTE THE EXACT PROMPT VERBATIM HERE>
+**Result summary:** <was sich geändert hat>
+**Links:** <key PR/Files>
 ```
 
-## Outcome Summary
-- <2–6 bullets>
+3) Speichere den gleichen Prompt als dediziertes Dokument in `docs/feature-prompts/`:
+- Dateiname: `<ISO_DATE>-<feature-slug>.md`
+- Enthält: Metadata-Block, Intent-Zusammenfassung, Prompt verbatim, Outcome-Zusammenfassung
 
-4) Update docs/feature-prompts/README.md index:
-- Add a link to the newly created prompt file.
-- Keep entries chronological.
+4) Aktualisiere `docs/feature-prompts/README.md` Index (chronologisch).
 
-5) If the original prompt is not fully available verbatim:
-- Create the file anyway and mark it clearly as `Reconstructed Prompt (Pseudo-Verbatim)`.
-- Add `Reconstruction confidence: LOW|MEDIUM|HIGH`.
-- Explain source used (scratchpad, transcript notes, etc.).
+5) Falls Prompt nicht vollständig verfügbar: Datei trotzdem erstellen, als `Reconstructed Prompt` markieren, Konfidenz angeben (LOW|MEDIUM|HIGH).
 
-6) **Slack notification (wenn Slack MCP verfügbar):** Sende eine kurze Nachricht in den Slack-Kanal **#easeheadhunting**, dass ein ship-feature-auto-Lauf abgeschlossen wurde.
-   - Kanal-ID ermitteln: `slack_search_channels` mit `query: "easeheadhunting"` aufrufen, dann die channel_id aus dem Treffer für #easeheadhunting verwenden.
-   - Nachricht senden: `slack_send_message` mit dieser channel_id; Inhalt z. B.: „ship-feature-auto run abgeschlossen. Feature: [Kurz aus Scratchpad]. Modus: [STANDARD/HEALTHCARE].“ Keine sensiblen Daten, keine PII.
-   - Wenn Slack MCP nicht verfügbar ist: diesen Schritt überspringen, keinen Fehler werfen.
+6) **Slack-Benachrichtigung (wenn Slack MCP verfügbar):** Kurze Nachricht in den konfigurierten Projekt-Slack-Channel.
+- Channel ermitteln via `slack_search_channels` (Projektname aus Scratchpad oder package.json)
+- Nachricht: „ship-feature-auto run abgeschlossen. Feature: [Kurz aus Scratchpad]. Modus: [STANDARD/HEALTHCARE]. German Market: [YES/NO]."
+- Kein PII. Falls Slack MCP nicht verfügbar: überspringen.

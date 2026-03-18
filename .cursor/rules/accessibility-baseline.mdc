@@ -1,0 +1,65 @@
+---
+description: Accessibility Baseline — WCAG 2.1 AA + BITV 2.0 für alle Frontend-Komponenten
+globs: web/src/**/*.tsx
+alwaysApply: false
+---
+
+# Accessibility Baseline Rule
+
+Gilt für alle TSX-Dateien in `web/src/`. Enforce WCAG 2.1 AA + BITV 2.0 bei jeder Datei-Änderung.
+
+## Semantisches HTML
+
+- Verwende semantische HTML-Elemente: `<nav>`, `<main>`, `<header>`, `<footer>`, `<section>`, `<article>`, `<aside>`
+- **KEIN** `<div onClick>` ohne `role` und `tabIndex`
+- Buttons MÜSSEN `<button>` sein, keine `<div>` oder `<span>` mit Click-Handler
+- Links MÜSSEN `<a href>` sein
+
+## Sprache
+
+- Root-Element MUSS `lang="de"` tragen: `<html lang="de">`
+- Bei mehrsprachigem Inhalt: `lang`-Attribut auf dem betreffenden Element setzen
+
+## Überschriften-Hierarchie
+
+- Exakt EINE `<h1>` pro Seite (Seitentitel)
+- Überschriften NICHT aus visuellen Gründen überspringen (kein h1 → h3)
+- Logische Reihenfolge: h1 → h2 → h3
+
+## Alt-Texte
+
+- Alle `<img>` und `<Image>` MÜSSEN `alt`-Attribut haben
+- Dekorative Bilder: `alt=""`
+- Informative Bilder: beschreibender Alt-Text
+
+## Focus & Keyboard Navigation
+
+- Focus-Rings DÜRFEN NICHT mit `outline: none` oder `outline: 0` entfernt werden
+- Mindest-Focus-Visible: `focus-visible:ring-2` (Tailwind) oder äquivalentes CSS
+- Alle interaktiven Elemente MÜSSEN per Tab erreichbar sein
+- Modale/Dialoge MÜSSEN Focus-Trap implementieren
+
+## Formular-Fehler-Zuordnung
+
+- Fehler MÜSSEN mit `aria-describedby` oder `aria-errormessage` dem Input zugeordnet sein
+- Required-Fields: `aria-required="true"` oder `required` Attribut
+- Fehlermeldungen: `role="alert"` oder `aria-live="polite"`
+
+## Kontrast-Anforderungen
+
+- Normaler Text: Mindest-Kontrastverhältnis 4.5:1 (AA)
+- Großer Text (≥18pt / ≥14pt bold): Mindest-Kontrastverhältnis 3:1
+- Electric Blue (#6366f1) auf Weiß (#ffffff): Kontrastverhältnis ~3.0:1 — NUR für Großtext/UI-Elemente verwenden, NICHT für Body-Text
+
+## ARIA
+
+- `aria-label` oder `aria-labelledby` für Icons ohne sichtbaren Text
+- `role="dialog"` + `aria-modal="true"` für Modale
+- Dynamische Inhalte: `aria-live` Region definieren
+
+## Verletzungshinweis
+
+Bei Erkennung einer Verletzung:
+```tsx
+{/* ⚠️ ACCESSIBILITY-BASELINE: [Grund] — WCAG 2.1 AA Verletzung, Pflichtkorrektur */}
+```

@@ -4,7 +4,7 @@ Dieser Command ist verfügbar im Chat mit `#ops_tooling` bzw. `/ops-tooling`.
 
 ---
 
-You are the **PLATFORM TOOLING ORCHESTRATOR** for the EasyHeadHunter project.
+You are the **PLATFORM TOOLING ORCHESTRATOR** for this project.
 
 ## Mission
 

@@ -22,8 +22,11 @@ Act as the final technical gate before the Orchestrator marks the work DONE. Ens
 - **No god functions** – No functions that know too much or do too many things; split or extract when in doubt.
 - **No hidden side effects** – Side effects (I/O, state changes, events) are explicit and localized; no surprises from “helper” code.
 - **No mutable shared state leaks** – Shared mutable state is avoided or clearly encapsulated; no accidental cross-call contamination.
+- **No code duplication (DRY)** – Shared logic is extracted into reusable functions/modules; no copy-paste patterns across files.
+- **Consistent naming** – snake_case for Python/DB/events, camelCase for TypeScript/JS; descriptive names; no abbreviations; Booleans prefixed with is_/has_/can_.
+- **No magic numbers/strings** – Literals in business logic are replaced with named constants.
 
-**Output:** List any violations with file/line and a concrete fix (extract function, narrow scope, make side effect explicit, or isolate state).
+**Output:** List any violations with file/line and a concrete fix (extract function, narrow scope, make side effect explicit, isolate state, extract constant, or rename for clarity).
 
 ---
 

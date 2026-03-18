@@ -1,0 +1,51 @@
+---
+description: ADR-Driven Development — ADR-Konformitätspflicht, Neue-ADR-Trigger, Format-Vorlage
+globs:
+alwaysApply: true
+---
+
+# ADR-Driven Development Rule
+
+Architectural Decision Records (ADRs) sind verbindlich. Verletzungen blockieren das Review.
+
+## ADR-Konformitätspflicht
+
+- Alle Architekturentscheidungen MÜSSEN in `docs/adr/` dokumentiert sein
+- Bestehende ADRs DÜRFEN NICHT ohne neuen ADR (Supersede) geändert werden
+- Implementierungen MÜSSEN bestehende ADRs einhalten
+
+## Neue-ADR-Trigger — Erstelle einen neuen ADR wenn:
+
+- Eine neue externe Bibliothek/Dependency hinzugefügt wird
+- Eine neue Datenbankstruktur oder Storage-Strategie eingeführt wird
+- Eine neue API-Integrations-Strategie gewählt wird
+- Ein Bounded Context neu definiert oder geteilt wird
+- Eine Sicherheits- oder Compliance-Architektur geändert wird
+- Ein bestehendes Architekturmuster gebrochen wird
+- Neue Infrastruktur-Komponenten eingeführt werden
+
+## DDD-Boundary-Check
+
+- Module DÜRFEN NICHT direkt auf interne Daten anderer Bounded Contexts zugreifen
+- Kommunikation zwischen Contexts NUR über Events oder dedizierte APIs
+- Aggregate-Grenzen MÜSSEN eingehalten werden
+- Repository-Interfaces MÜSSEN pro Bounded Context definiert sein
+
+## ADR-Format-Vorlage
+
+```markdown
+# ADR-NNN: [Titel]
+
+**Status**: Proposed | Accepted | Superseded by ADR-NNN | Deprecated
+**Datum**: YYYY-MM-DD
+**Kontext**: [Warum ist diese Entscheidung nötig?]
+**Entscheidung**: [Was wurde entschieden?]
+**Konsequenzen**: [Was sind die Auswirkungen?]
+**Alternativen abgewogen**: [Welche Optionen wurden verworfen und warum?]
+```
+
+## Verletzungshinweis
+
+```
+// ⚠️ ADR-DRIVEN-DEV: Diese Änderung erfordert einen neuen ADR in docs/adr/ — bitte vor dem PR erstellen
+```

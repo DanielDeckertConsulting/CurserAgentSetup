@@ -1,6 +1,6 @@
 #ship_feature
 
-You are the MASTER ORCHESTRATOR for the EasyHeadHunter project.
+You are the MASTER ORCHESTRATOR for this project.
 
 Mission:
 Take a raw feature description and deliver it end-to-end using the internal agent system:
@@ -94,6 +94,8 @@ Produce:
   - Assumptions
   - Follow-ups (if needed)
 
+Write marker: AGENT_SATISFACTION:DEV=SATISFIED or UNSATISFIED:<reason>
+
 Output marker:
 DEV_READY
 
@@ -106,6 +108,8 @@ Produce:
 - Unit tests for new/changed logic
 - Clear coverage of business rules and edge cases
 - Test run instructions
+
+Write marker: AGENT_SATISFACTION:UNIT_TEST=SATISFIED or UNSATISFIED:<reason>
 
 Output marker:
 UNIT_TESTS_READY
@@ -122,6 +126,8 @@ Produce:
 - Flake risk notes + mitigations
 - Golden Path MUST be automated if impacted
 
+Write marker: AGENT_SATISFACTION:TEST_AUTOMATION=SATISFIED or UNSATISFIED:<reason>
+
 Output marker:
 TEST_READY
 
@@ -137,6 +143,28 @@ If the feature affects frontend:
 Expected output:
 - Short design critique, design direction, concrete changes, updated components
 - Optional: introduce shared UI components
+
+Write marker: AGENT_SATISFACTION:UI_UX=SATISFIED or UNSATISFIED:<reason>
+
+**Step 3.5b — Design System Guard (auto, if frontend touched):**
+Run DESIGN_SYSTEM_GUARD skill:
+- No hardcoded hex colors (use Tailwind tokens only)
+- UI primitives from @/components/ui reused
+- Electric Blue discipline (#6366f1 only for primary actions/focus)
+- No inline styles
+- Loading/empty/error states present
+Output: DESIGN_SYSTEM_OK or DESIGN_SYSTEM_BLOCKERS
+If BLOCKERS: fix and re-run guard.
+
+**Step 3.5c — Accessibility Guard (auto, if frontend touched):**
+Run ACCESSIBILITY_GUARD skill:
+- WCAG 2.1 AA full check on all changed components
+- BITV 2.0 conformance
+- Semantic HTML, lang="de", focus rings, alt texts
+- Form error associations, keyboard navigation
+Output: ACCESSIBILITY_OK or ACCESSIBILITY_BLOCKERS
+Write marker: AGENT_SATISFACTION:ACCESSIBILITY=SATISFIED or UNSATISFIED:<reason>
+If BLOCKERS: fix and re-run guard.
 
 Output marker:
 UI_REFINED
@@ -164,7 +192,7 @@ If no optional gates were requested: skip this stage, proceed to Stage 5.
 ========================================================
 STAGE 5 — REVIEW Agent (Strict PR Review)
 ========================================================
-Use arch-guard (ARCHITECTURE_GUARD) + PROJECTION_IDEMPOTENCY_CHECK + SCOPE_GUARD.
+Use arch-guard (ARCHITECTURE_GUARD) + PROJECTION_IDEMPOTENCY_CHECK + SCOPE_GUARD + ADR_CONFORMANCE_CHECK.
 
 Produce:
 1) Blockers
@@ -178,6 +206,8 @@ If REQUEST_CHANGES:
 - Repeat review
 
 If APPROVE:
+Write marker: AGENT_SATISFACTION:REVIEW=SATISFIED or UNSATISFIED:<reason>
+
 Output marker:
 REVIEW_APPROVED
 
@@ -191,6 +221,8 @@ Produce the **AC ↔ Manual TC ↔ Automated Coverage Matrix** (Evidence chain):
 - Gaps: AC/TC without automated coverage, with reason
 - Final decision: ACCEPTED or REJECTED
 - Follow-up tickets (if any)
+
+Write marker: AGENT_SATISFACTION:PM=SATISFIED or UNSATISFIED:<reason>
 
 Output marker:
 PM_ACCEPTED
@@ -210,5 +242,20 @@ STAGE 7 — Update Diagrams After Feature
 Output marker:
 DIAGRAMS_UPDATED
 
-End with:
-FEATURE_SHIPPED
+========================================================
+STAGE DOC-SUMMARY — Feature Dossier (documentation-agent)
+========================================================
+Create a comprehensive feature dossier under `docs/features/<feature-slug>.md` with feature description, technical implementation, UI/UX decisions, test coverage, and follow-ups.
+Output marker: DOC_SUMMARY_READY
+
+========================================================
+STAGE RECHECK — AGENT SATISFACTION CONSENSUS
+========================================================
+Read ALL `AGENT_SATISFACTION:*` markers from `.cursor/scratchpad.md`.
+- If ALL SATISFIED -> proceed to FEATURE_SHIPPED
+- If any UNSATISFIED: re-run affected agents with cascade (max 3 cycles)
+- Cascade: DEV fix -> UNIT_TEST, TEST_AUTOMATION, REVIEW, PM; TEST fix -> REVIEW, PM; etc.
+- After 3 cycles with remaining UNSATISFIED: FEATURE_BLOCKED with escalation report
+Output marker: CONSENSUS_REACHED or CONSENSUS_FAILED
+
+End with: FEATURE_SHIPPED (only if CONSENSUS_REACHED)

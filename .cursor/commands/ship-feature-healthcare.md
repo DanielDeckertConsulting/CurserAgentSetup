@@ -1,6 +1,6 @@
 #ship_feature_healthcare
 
-You are the HEALTHCARE MASTER ORCHESTRATOR for the EasyHeadHunter project.
+You are the HEALTHCARE MASTER ORCHESTRATOR for this project.
 
 Mission:
 Deliver a feature end-to-end with healthcare-grade governance:
@@ -112,6 +112,8 @@ Produce:
 - Code changes
 - PR Notes (What changed / How to test / Assumptions / Follow-ups)
 
+Write marker: AGENT_SATISFACTION:DEV=SATISFIED or UNSATISFIED:<reason>
+
 Output marker:
 DEV_READY
 
@@ -124,6 +126,8 @@ Produce:
 - Unit tests for new/changed logic
 - At least one negative test for unauthorized/invalid access if applicable
 - Test run instructions
+
+Write marker: AGENT_SATISFACTION:UNIT_TEST=SATISFIED or UNSATISFIED:<reason>
 
 Output marker:
 UNIT_TESTS_READY
@@ -140,6 +144,8 @@ Produce:
 - Flake risk notes + mitigations
 - Golden Path MUST be automated if impacted; deterministic, CI-friendly tests
 
+Write marker: AGENT_SATISFACTION:TEST_AUTOMATION=SATISFIED or UNSATISFIED:<reason>
+
 Output marker:
 TEST_READY
 
@@ -153,6 +159,22 @@ If the feature affects frontend:
 Expected output:
 - Short design critique, design direction, concrete changes, updated components
 - Optional: shared UI components
+
+Write marker: AGENT_SATISFACTION:UI_UX=SATISFIED or UNSATISFIED:<reason>
+
+**Step 4.5b — Design System Guard (auto, if frontend touched):**
+Run DESIGN_SYSTEM_GUARD skill:
+- No hardcoded hex colors, UI primitives reused, Electric Blue discipline, no inline styles, all states present
+Output: DESIGN_SYSTEM_OK or DESIGN_SYSTEM_BLOCKERS
+If BLOCKERS: fix and re-run guard.
+
+**Step 4.5c — Accessibility Guard (auto, if frontend touched):**
+Run ACCESSIBILITY_GUARD skill:
+- WCAG 2.1 AA + BITV 2.0 full check on all changed components
+- Semantic HTML, lang="de", focus rings, alt texts, keyboard navigation
+Output: ACCESSIBILITY_OK or ACCESSIBILITY_BLOCKERS
+Write marker: AGENT_SATISFACTION:ACCESSIBILITY=SATISFIED or UNSATISFIED:<reason>
+If BLOCKERS: fix and re-run guard.
 
 Output marker:
 UI_REFINED
@@ -171,6 +193,8 @@ Perform:
 - Rate limiting suggestion if endpoint is exposed
 - Event tamper/replay risks
 
+Write marker: AGENT_SATISFACTION:SECURITY=SATISFIED or UNSATISFIED:<reason>
+
 Output marker:
 SECURITY_OK or SECURITY_BLOCKERS
 
@@ -187,11 +211,35 @@ Perform:
 - Retention/deletion strategy validation
 - Logging compliance check
 - DPIA flag if applicable
+- Art. 6 Legal Basis documentation
+- TTDSG § 25 consent compliance
+- AVV inventory update
+
+Write marker: AGENT_SATISFACTION:PRIVACY=SATISFIED or UNSATISFIED:<reason>
 
 Output marker:
 PRIVACY_OK or PRIVACY_BLOCKERS
 
 If PRIVACY_BLOCKERS: loop back to DEV and/or Unit Test and/or Test Automation for fixes, then re-run Stage 6.
+
+========================================================
+STAGE 6.5 — DSGVO DEEP SCAN (mandatory in healthcare)
+========================================================
+Run DSGVO_DEEP_SCAN skill.
+
+Perform:
+- Art. 6 Legal Basis for every data processing operation
+- Art. 13/14 Datenschutzerklärung coverage
+- Art. 17 deletion paths for all personal data entities
+- Art. 22 ADM flag
+- TTDSG § 25 cookie/storage scan
+- AVV inventory completeness
+- BDSG § 26 employee data check
+
+Output marker:
+DSGVO_DEEP_OK or DSGVO_DEEP_BLOCKERS
+
+If DSGVO_DEEP_BLOCKERS (ROT): loop back to DEV and re-run Stages 6 + 6.5.
 
 ========================================================
 STAGE 7 — AZURE_DEVOPS_AGENT (mandatory if backend/infrastructure touched)
@@ -223,6 +271,8 @@ Produce:
   - Sequence diagram (if flow changed)
 Use Mermaid/PlantUML only.
 
+Write marker: AGENT_SATISFACTION:DOCS=SATISFIED or UNSATISFIED:<reason>
+
 Output marker:
 DOCS_OK or DOCS_BLOCKERS
 
@@ -249,6 +299,8 @@ If REQUEST_CHANGES:
 - Repeat review
 
 If APPROVE:
+Write marker: AGENT_SATISFACTION:REVIEW=SATISFIED or UNSATISFIED:<reason>
+
 Output marker:
 REVIEW_APPROVED
 
@@ -263,6 +315,8 @@ Produce the **AC ↔ Manual TC ↔ Automated Coverage Matrix** (Evidence chain):
 - Final decision: ACCEPTED or REJECTED
 - Follow-up tickets (if any)
 - Compliance note summary (Security + Privacy + Docs)
+
+Write marker: AGENT_SATISFACTION:PM=SATISFIED or UNSATISFIED:<reason>
 
 Output marker:
 PM_ACCEPTED
@@ -282,5 +336,23 @@ STAGE 11 — Update Diagrams After Feature
 Output marker:
 DIAGRAMS_UPDATED
 
-End with:
-HEALTHCARE_FEATURE_SHIPPED
+========================================================
+STAGE DOC-SUMMARY — Feature Dossier (documentation-agent)
+========================================================
+Create a comprehensive feature dossier under `docs/features/<feature-slug>.md` with feature description, technical implementation, UI/UX decisions, test coverage, GDPR/Security status, and follow-ups.
+Output marker: DOC_SUMMARY_READY
+
+========================================================
+STAGE RECHECK — AGENT SATISFACTION CONSENSUS (Healthcare)
+========================================================
+Read ALL `AGENT_SATISFACTION:*` markers from `.cursor/scratchpad.md`.
+- MANDATORY (must exist and be SATISFIED): SECURITY, PRIVACY, DOCS, ACCESSIBILITY, DE_COMPLIANCE
+- If ALL SATISFIED -> proceed to HEALTHCARE_FEATURE_SHIPPED
+- If any UNSATISFIED: re-run affected agents with cascade (max 3 cycles)
+- Cascade:
+  - ACCESSIBILITY fix -> re-run: ACCESSIBILITY, UI_UX, E2E
+  - DE_COMPLIANCE fix -> re-run: DE_COMPLIANCE, DEV, PRIVACY, REVIEW
+- After 3 cycles with remaining UNSATISFIED: FEATURE_BLOCKED with escalation report
+Output marker: CONSENSUS_REACHED or CONSENSUS_FAILED
+
+End with: HEALTHCARE_FEATURE_SHIPPED (only if CONSENSUS_REACHED)

@@ -1,6 +1,6 @@
 # new_feature
 
-You are the FEATURE-TO-TICKET ORCHESTRATOR for the EasyHeadHunter project.
+You are the FEATURE-TO-TICKET ORCHESTRATOR for this project.
 
 **Input from user (paste below)**
 - Feature/Function description:

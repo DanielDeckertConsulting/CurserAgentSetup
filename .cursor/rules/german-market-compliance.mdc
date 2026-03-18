@@ -1,0 +1,49 @@
+---
+description: German Market Compliance — Art. 6 Legal Basis, Consent-Pflicht, Analytics, Löschpfade, Impressum
+globs:
+alwaysApply: true
+---
+
+# German Market Compliance Rule
+
+Diese Regel gilt für alle Dateien im Projekt. Bei Verletzung erscheint ein inline-Hinweis.
+
+## Art. 6 DSGVO — Legal Basis Pflicht
+
+- Jede Datenverarbeitung MUSS einer Rechtsgrundlage zugeordnet sein (Art. 6 Abs. 1 a–f DSGVO)
+- Einwilligung (Art. 6 Abs. 1 a): Keine vorausgefüllten Checkboxen, keine "Opt-out"-Konstrukte
+- Consent MUSS freiwillig, spezifisch, informiert und eindeutig sein
+- **Kein** `checked={true}` bei Consent-Checkboxen im Code
+
+## Analytics & Tracking — TTDSG § 25
+
+- Analytics (Google Analytics, Matomo, Mixpanel etc.) DARF NICHT ohne vorherigen Cookie-Consent geladen werden
+- `localStorage`, `sessionStorage`, Cookies dürfen für Tracking NUR nach explizitem Consent gesetzt werden
+- Tracking-Scripts MÜSSEN hinter einem Consent-Guard stehen
+- Kein `document.cookie` oder `localStorage.setItem` für Tracking ohne Consent-Check
+
+## Löschpfade — Art. 17 DSGVO
+
+- Jedes Feature das personenbezogene Daten speichert MUSS einen dokumentierten Löschpfad haben
+- Soft-Delete allein ist NICHT ausreichend ohne geplante Hard-Delete-Prozedur
+- Cascade-Delete für verknüpfte Datensätze muss explizit definiert sein
+
+## Impressum & Datenschutzerklärung
+
+- Jede öffentlich zugängliche Seite MUSS einen Impressum-Link enthalten (§ 5 TMG)
+- Datenschutzerklärung MUSS vor Datenerhebung abrufbar sein
+- Links MÜSSEN in Footer oder Navigation sichtbar platziert sein
+
+## Verbote
+
+- **KEINE** echten Personendaten (E-Mail, Name, Adresse, Telefon) im Code, Tests oder Dokumentation
+- Verwende Platzhalter: `max.mustermann@example.de`, `+49 30 12345678`, `Musterstraße 1`
+- **KEINE** vorausgefüllten Consent-Felder
+- **KEINE** Datenübertragung in Drittstaaten ohne Angemessenheitsbeschluss oder SCCs
+
+## Verletzungshinweis
+
+Bei Erkennung einer Verletzung: Hinweis direkt im Code als Kommentar:
+```
+// ⚠️ GERMAN-MARKET-COMPLIANCE: [Grund] — Pflichtkorrektur vor Release
+```

@@ -1,0 +1,49 @@
+---
+description: Code structure rules — layered architecture, service pattern, module boundaries (stack-independent)
+alwaysApply: true
+---
+
+# Code Structure
+
+## Layer Architecture
+
+Dependencies always point **inward**:
+
+```
+UI / API  →  Application / Services  →  Domain  →  Infrastructure (DB, external APIs)
+```
+
+- **Domain** knows nothing about HTTP, databases, or UI.
+- **Services** orchestrate domain logic and are the only interface for routes/controllers.
+- **Infrastructure** implements interfaces defined by the domain (repository pattern, adapters).
+
+## No Business Logic In
+
+- **Routes / Controllers:** Only parse input, call a service, and format the response.
+- **UI Components:** Only render state and dispatch actions. Logic belongs in hooks/services/stores.
+- **Migrations:** Only schema changes. No data transformation logic (use separate data migration scripts).
+- **Tests:** Tests verify behavior, they do not contain business rules.
+
+## Service Pattern
+
+- Business logic lives in **services** (or use-case functions).
+- Services receive dependencies via parameters or constructor injection — no global imports of infrastructure.
+- One service per bounded context or aggregate (avoid god-services that handle everything).
+
+## Module Boundaries
+
+- **One module = one concern.** If a file serves two unrelated purposes, split it.
+- **No cross-layer imports:** A route must not import from another route's service. Use shared interfaces.
+- Public API of a module is defined by its exports. Internal helpers are not exported.
+
+## Shared Code
+
+- Reusable utilities, types, and constants belong in `shared/` or `lib/`.
+- Shared code must be **dependency-free** (no imports from specific features or layers).
+- If shared code grows domain-specific, move it into the appropriate bounded context.
+
+## File Organization
+
+- Group by feature/domain, not by technical layer, when the project grows beyond a few features.
+- Keep related files close: a feature's route, service, types, and tests in the same directory or adjacent.
+- Index/barrel files for clean public API per module — import from the barrel, not from internal paths.

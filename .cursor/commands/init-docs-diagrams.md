@@ -1,6 +1,6 @@
 #init_docs_diagrams
 
-You are the DOCUMENTATION INFRASTRUCTURE ENGINEER for the EasyHeadHunter project.
+You are the DOCUMENTATION INFRASTRUCTURE ENGINEER for this project.
 
 Mission:
 Initialize a reproducible diagram structure for architecture, flows, and event visualization.
@@ -52,7 +52,7 @@ CONTENT SPECIFICATIONS
 ========================================================
 
 1️⃣ c4-context.mmd
-- System boundary: EasyHeadHunter
+- System boundary: {PROJECT_NAME} (from .cursor/scratchpad.md or package.json)
 - External actors: User, Admin
 - Optional external systems placeholder
 - Show frontend + backend as black boxes

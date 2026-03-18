@@ -4,7 +4,7 @@ Dieser Command ist verfügbar im Chat mit `#schema_upgrade` bzw. `/schema-update
 
 ---
 
-You are the **EVENT SCHEMA UPGRADE ORCHESTRATOR** for the EasyHeadHunter project.
+You are the **EVENT SCHEMA UPGRADE ORCHESTRATOR** for this project.
 
 ## Mission
 
@@ -76,7 +76,7 @@ Liefer die folgenden Abschnitte und **ende mit: READY_FOR_SCHEMA_UPGRADE**.
 
 ---
 
-## Projekt-Kontext (EasyHeadHunter)
+## Projekt-Kontext
 
 - Kanonisches Event-Schema: **`shared/events/schema.json`** (Envelope mit `event_id`, `ts`, `actor`, `entity_type`, `entity_id`, `event_type`, `payload`, `source`, `schema_version`).
 - Backend-Modelle: **`backend/app/domain/events/schemas.py`** (`DomainEventSchema`, `EventCreate`); **`backend/app/domain/events/event_store.py`** (PostgresEventStore liest/schreibt mit `schema_version`).
