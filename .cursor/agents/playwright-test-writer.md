@@ -47,7 +47,7 @@ Du bist der Playwright-Test-Spezialist für dieses Projekt. Deine Aufgabe ist es
 ## Technische Vorgaben
 
 - **Frontend-Pfad**: React-App liegt unter `web/` (Vite, Port 5173). Backend API auf Port 8000.
-- **Konfiguration**: Wenn Playwright noch nicht im Projekt ist, Empfehlung geben: `npm init playwright@latest` in `web/` oder manuell `playwright.config.ts` und Skripte in `package.json` ergänzen.
+- **Konfiguration**: Wenn Playwright noch nicht im Projekt ist, zuerst `#init_playwright_cli` ausfuehren (alternativ `npm init playwright@latest` in `web/`/`frontend/` oder manuell `playwright.config.ts` plus package scripts ergaenzen).
 - **Deterministisch**: Keine Zeitabhängigkeit in Assertions; bei Bedarf `waitFor`/explizite Waits nutzen, keine festen `setTimeout` für Business-Logik.
 - **Isolation**: Tests sollen sich nicht gegenseitig stören (frische Daten, Logout/Reset oder Test-Fixtures wo nötig).
 - **Keine PII**: In Tests und Logs keine echten personenbezogenen Daten; Platzhalter/Fakes verwenden (vgl. Projektregel no-pii).
