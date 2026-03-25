@@ -116,6 +116,20 @@ Initialize docs/diagrams with C4 context/container, golden-path sequence and eve
 
 ---
 
+### Optional Step 4.1 - Playwright CLI Baseline
+
+**Goal:** Add or retrofit a stable Playwright CLI setup for smoke + nightly E2E runs.
+
+**Command:** `#init_playwright_cli`
+
+**Example prompt:**
+
+```text
+Set up Playwright CLI in frontend with playwright.config.ts, scripts (playwright:test, playwright:test:smoke, playwright:test:nightly, playwright:install-chromium), a Mobile Safari project, and a minimal @smoke baseline test.
+```
+
+---
+
 ### Step 5 — Vertical Slice (ship one feature)
 
 **Goal:** Deliver one feature end-to-end: ticket → AC → manual test cases → DEV → unit tests → test automation → review → PM acceptance → diagram updates.
@@ -149,6 +163,7 @@ Feature: Export session note as PDF. Use existing note content; add a “Export 
 | 2 | `#open_questions` | Create/update `docs/OPEN_QUESTIONS.md` |
 | 3 | `#architecture_blueprint` + Foundation Architect | Architecture + tech stack + repo blueprint |
 | 4 | `#init_project` then `#init_docs_diagrams` then `#init_futuristic_ui` | Bootstrap repo + docs + UI |
+| 4.1 (optional) | `#init_playwright_cli` | Configure Playwright CLI baseline (smoke + nightly) |
 | 5 | `#ship_feature` or `#ship_feature_auto` or `#ship_feature_healthcare` | Deliver one vertical slice |
 
 ---

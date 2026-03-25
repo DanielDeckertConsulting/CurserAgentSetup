@@ -24,7 +24,7 @@ The tech stack is NOT fixed. Choose based on context:
 - Migrations: Alembic (Python) / Prisma (Node) / framework-appropriate
 - Tests: pytest (Python) / jest or vitest (Node) / go test (Go)
 - Frontend: Next.js (TypeScript)
-- Frontend tests: Playwright (placeholder)
+- Frontend tests: Playwright CLI (mandatory baseline config)
 
 **Supported tech stacks (adapt scaffold accordingly):**
 
@@ -47,7 +47,8 @@ The tech stack is NOT fixed. Choose based on context:
 3) Backend must start and answer /health even if the database is not available (in-memory fallback for events).
 4) If the database is available, /events must persist and read from DB.
 5) Add docs + scripts for dev/test/format.
-6) Do NOT implement product features beyond the event store skeleton.
+6) Add a runnable Playwright CLI baseline in the frontend app.
+7) Do NOT implement product features beyond the event store skeleton.
 
 ## Target Folder Structure (adapt to chosen stack)
 
@@ -113,6 +114,28 @@ The tech stack is NOT fixed. Choose based on context:
 - Event timeline list (calls backend /events)
 - Tiny API wrapper and types aligned with shared schema
 
+## Playwright CLI Baseline (mandatory for frontend stacks)
+
+Inside the frontend app (`frontend/`, `web/`, or `apps/web` depending on stack):
+
+- Install `@playwright/test` as a dev dependency.
+- Add `playwright.config.ts` with at least:
+  - `testDir` set to `./e2e`
+  - `reporter` including list + html
+  - `use.baseURL` from env (`PLAYWRIGHT_BASE_URL`) with sensible localhost fallback
+  - `trace: "on-first-retry"`
+  - project `"Mobile Safari"` (iPhone-like viewport) so mobile smoke checks can run
+- Add npm scripts (or pnpm/yarn equivalents):
+  - `playwright:test`
+  - `playwright:test:smoke` (grep `@smoke`)
+  - `playwright:test:nightly` (grep `@nightly`)
+  - `playwright:ui`
+  - `playwright:install-chromium`
+- Add at least one initial test file in `e2e/` tagged with `@smoke`.
+- Update frontend `.gitignore` (or root) with:
+  - `playwright-report/`
+  - `test-results/`
+
 ## Design Init (mandatory)
 
 After creating the frontend skeleton, apply the futuristic UI system as defined in `.cursor/commands/init-design.md` (#init_futuristic_ui):
@@ -163,6 +186,11 @@ if [ -d "$FRONTEND_DIR" ]; then
   if [ -f "package.json" ]; then
     echo "=== Running Frontend tests ==="
     npm test 2>/dev/null || echo "(no frontend tests configured yet)"
+
+    if [ -f "playwright.config.ts" ] || [ -f "playwright.config.js" ]; then
+      echo "=== Running Playwright smoke tests ==="
+      npx playwright test --grep @smoke || EXIT_CODE=1
+    fi
   fi
   cd ..
 fi
